@@ -1,9 +1,110 @@
 \section{Charakterystyka porównawcza aplikacji}
-W niniejszym rozdziale szczegółowo opisano aplikacje służące do... Należą do nich Program
-1 [x], Program 2 [y] oraz Program 3 [z].
+W niniejszym rozdziale szczegółowo opisano aplikacje służące do symulowania dynamiki ciał sztywnych.
+Należą do nich Program 1 Blender, Program 2 MuJoCo oraz Program 3 Rapier.
 \subsection{Program 1}
-Pełne omówienie Programu 1. Liczba stron do uzgodnienia z opiekunem. (3-4 strony +
-rysunki).
+
+Program Blender korzysta z wielu wyspecjalizowanych silników fizyki każdy z nich odpowiedzialny jest za inną część symulacji.
+Do symulowania dynamiki ciał sztywynych wykorzystany jest Bullet Physics \cite{Bullet, BlenderBullet}.
+Blender wykorzystuje również, Mantaflow do symulowania płynów, dymu i ognia \cite{Mantaflow, BlenderMantaflow}.
+Do symulacji tkanin, włosów, cząsteczek i ciał miękkich wykorzystuje własne rozwiązania.
+Dzięki temu osiąga bardzo dobrą wydajność i stabilność symulacji oraz potrafi obsłużyć wiele zjawisk fizycznych.
+
+\subsubsection{Konfiguracja ciał sztywnych}
+
+W programie Blender ciała sztywne w symulacji można podzielić na dynamiczne i animowane.
+Pozycja i orientacja obiektów dynamicznych obliczana jest przez silnik fizyki, podlegają one oddziałowywaniom fizycznym.
+Do tej kategorii można zaliczyć przykładowo spadające bryły lub ruchome elementy mechanizmów.
+Obiekty animowane sterowane są animacjami zdefiniowanymi przez użytkownika,
+mogą one natomiast oddziaływać na obiekty dynaczmiczne przez kolizje i więzy.
+Są to przykładowo elementy statyczne takie jak ściany lub podłoże oraz
+elementy ruchome takie jak przesuwany koniec sprężyny.
+
+Dla każdego obiektu uczestniczącego w symulacji można określić
+parametry fizyczne wpływające na jego zachowanie. Do najważniejszych
+należą masa, tarcie oraz współczynnik odbicia. Masa określa
+bezwładność obiektu i wpływa na jego reakcję na działające siły.
+Tarcie opisuje opór występujący podczas kontaktu powierzchni dwóch
+obiektów, natomiast współczynnik odbicia określa charakter zderzenia i ilość energii zachowanej po kontakcie.
+Istotnym elementem konfiguracji jest również wybór kształtu kolizyjnego.
+Blender udostępnia kilka rodzajów geometrii wykorzystywanych do wykrywania kolizji,
+między innymi: prostopadłościan, kula, kapsuła, cylinder, stożek, wypukłą otoczke, siatka oraz złożony rodzic.
+Wybór odpowiedniego kształtu kolizyjnego ma znaczenie zarówno
+dla dokładności odwzorowania kontaktów pomiędzy obiektami, jak
+i wydajności przeprowadzanych obliczeń. Wykorzystanie prostszych
+kształtów może znacząco ograniczyć złożoność obliczeniową symulacji,
+jednak w niektórych przypadkach może prowadzić do uproszczenia
+rzeczywistej geometrii obiektu. Parametry te zostały przedstawione na rys. \ref{Fig:BlenderRigidbody}
+Kolejnym ważnym elementem konfiguracji są więzy między obiektami przedstawione na rys. \ref{Fig:BlenderConstraint}.
+Pozwalają one na stworzenie zaawansowanych scen wykorzystujących na przykład sprężyny, tłoki, suwaki i zawiasy
+takich jak na rys. \ref{Fig:BlenderScene}.
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=6cm]{figures/blender_rigidbody.png}
+ \caption{Panel parametrów ciała sztywnego}
+ \label{Fig:BlenderRigidbody}
+\end{figure}
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=6cm]{figures/blender_contraint.png}
+ \caption{Panel parametrów więzów między ciałami sztywnymi}
+ \label{Fig:BlenderConstraint}
+\end{figure}
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=6cm]{figures/blender_scena.png}
+ \caption{Scena składająca się z 2 obiektów połączonych sprężyną, górny jest statyczny, a dolny dynamiczny}
+ \label{Fig:BlenderScene}
+\end{figure}
+
+\subsubsection{Zaawansowane elementy symulacji}
+
+Blender pozwala również na symulowanie płynów i gazów, zachodzi jednak jednostronne sprzężenie,
+czyli ciała sztywne oddziałowywują na płyny i gazy natomiast nie działa to w drugą stronę.
+Przygotowanie takiej symulacji polega na dodaniu trzech elementów: domeny, źródła i efektora. 
+
+
+\subsubsection{Ocena możliwości programu}
+
+Blender oferuje szeroki zakres funkcjonalności związanych
+z symulowaniem dynamiki ciał sztywnych. Połączenie narzędzi
+do modelowania 3D, konfiguracji właściwości fizycznych oraz
+wizualizacji wyników sprawia, że może być wykorzystywany
+zarówno do tworzenia prostych demonstracji zjawisk fizycznych,
+jak i bardziej rozbudowanych scen symulacyjnych.
+
+Do najważniejszych zalet programu należy zaliczyć:
+\begin{itemize}
+    \item dostępność rozbudowanego środowiska do modelowania
+    geometrii trójwymiarowej,
+    \item możliwość definiowania właściwości fizycznych obiektów,
+    \item obsługę kolizji oraz interakcji pomiędzy wieloma bryłami,
+    \item możliwość wizualizacji przebiegu symulacji,
+    \item automatyzację pracy za pomocą języka Python,
+    \item otwartoźródłowy charakter oprogramowania.
+\end{itemize}
+
+Ograniczeniem Blendera w kontekście zastosowań inżynierskich
+może być natomiast jego ogólny charakter. Program został
+zaprojektowany przede wszystkim jako środowisko do tworzenia
+grafiki komputerowej, a nie jako wyspecjalizowane narzędzie
+do prowadzenia zaawansowanych badań nad dynamiką układów
+mechanicznych. W związku z tym jego możliwości w zakresie
+analizy ilościowej, precyzyjnego sterowania przebiegiem
+symulacji oraz pozyskiwania danych numerycznych mogą być
+bardziej ograniczone niż w przypadku środowisk opracowanych
+specjalnie do tego celu.
+
+Podsumowując, Blender stanowi uniwersalne narzędzie
+umożliwiające przeprowadzanie i wizualizację symulacji
+dynamiki ciał sztywnych. Jego największą zaletą jest
+połączenie możliwości modelowania, symulowania oraz
+prezentowania wyników w jednym środowisku. Dodatkowo
+otwarty interfejs programistyczny pozwala na automatyzację
+eksperymentów i dostosowanie programu do indywidualnych
+potrzeb użytkownika.
 \subsection{Program 2}
 Pełne omówienie Programu 2. Liczba stron do uzgodnienia z opiekunem.
 \subsection{Program 3}
