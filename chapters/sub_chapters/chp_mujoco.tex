@@ -9,5 +9,81 @@ Razem z wbudowanym modułem do interakcji i wizualizacji jest to bardzo potężn
 mechanizmów i robotów\cite{MuJoCoDokumentacja}.
 
 \subsubsection{Demo przeglądarkowe}
+Demo przeglądarkowe zawiera zbiór scen prezentujących działanie programu, pozwala na interakcje z obiektami oraz na manipulacje prędkością symulacji.
+Minimalistyczny interfejs użytkownika pozwala na łatwe zrozumienie działania programu.
+Na rys. \ref{Fig:MuJoCoDemo} przedstawiono pierwszą scene wraz z interferjsem użytkownika.
+Znajduje się na niej szmaciana lalka oraz litery MuJoCo, na wszystkie obiekty są dynamiczne.
+Na dolnym panelu znajdują się guzik do zatrzymania i wznowienia symulacji, suwak do powrotu w czasie
+oraz zestaw guzików do wyboru sceny.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/mujoco_demo.png}
+    \caption{Początkowa scena dema}
+    \label{Fig:MuJoCoDemo}
+\end{figure}
+
+Następna omawiana scena przedstawiona na rys. \ref{Fig:MuJoCoKarty} pokazuje możliwość interakcji z obiektami sceny.
+Po złapaniu kursorem jednego z obiektów można zacząć go ciągnąć co sprawi, że będzie podawana siła w danym kierunku,
+zależna od odległości złapanego punktu od kursora.
+Dzięki tej funkcjonalności demo pozwala na eksploracje w czasie rzeczywistym zachowań symulacji.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/mujoco_scena_karty.png}
+    \caption{Scena ze zniszczonym domkiem z kart}
+    \label{Fig:MuJoCoKarty}
+\end{figure}
+
+Ważną częścią możliwości symulacji programu są deformacje plastyczne, czyli takie, które trwale odkształcają obiekt.
+Na rys. \ref{Fig:MuJoCoGlina} widać stempel wgniatający swój kształt w gline.
+Miękka glina nie powraca do swojego orginalnego kształtu, a sama deforamcja nie jest tylko lokalna,
+cały obiekt uległ odkształceniu.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/mujoco_scena_glina.png}
+    \caption{Scena ze stemplem odciskającym się w glinie}
+    \label{Fig:MuJoCoGlina}
+\end{figure}
+
+
+W celu optymalizacji złożoności obliczeniowej i zwiększeniu paralelizmu algorytmu.
+W MuJoCo zaimplementowano wykrywanie niezależnych wysp oraz usypianie ich.
+Wykrywanie niezależnych wysp więzów polega na wyznaczeniu grup obiektów,
+które w danym kroku symulacji nie będą na siebie oddziaływać.
+Pozwala to na równoległe przetwarzanie każdej wyspy oraz na odpowiednie dobranie
+ilości iteracji algorytmu przetwarzającego więzy zależnie od potrzeb.
+Ponadto usypianie wysp w spoczynku pozwala na zmniejszenie ilości obliczeń.
+Wyspy takie potrzebują tylko wiedzieć kiedy mają się wybudzić \cite{MuJoCoDokumentacja}.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/mujoco_scena_domino.png}
+    \caption{Scena z przewracającym się domino}
+    \label{Fig:MuJoCoDomino}
+\end{figure}
 
 \subsubsection{Ocena możliwości programu}
+MuJoCo jest rozbudowanym silnikiem fizyki,
+umożliwiaja symulowanie różnego rodzaju układów mechanicznych, w szczególności robotów.
+Program pozwala na modelowanie interakcji pomiędzy obiektami,
+uwzględniając ich ruch, kolizje oraz deformacje.
+Dodatkowo oferuje możliwość interakcji z obiektami podczas trwania symulacji,
+co pozwala na obserwowanie ich zachowania w różnych warunkach.
+
+Do najważniejszych zalet programu należą:
+
+\begin{itemize}
+    \item możliwość symulowania robotów i mechanizmów przegubowych,
+    \item obsługa kolizji i oddziaływań pomiędzy obiektami,
+    \item możliwość symulowania deformacji obiektów,
+    \item interakcja z obiektami w czasie rzeczywistym,
+    \item optymalizacja obliczeń poprzez wykrywanie niezależnych grup obiektów,
+    \item wbudowane narzędzia do wizualizacji symulacji.
+\end{itemize}
+
+Program ma jednak przede wszystkim zastosowanie w robotyce i symulacjach układów mechanicznych.
+Korzystanie z jego pełnych możliwości wymaga odpowiedniego przygotowania modeli oraz konfiguracji parametrów symulacji.
+Samo demo przeglądarkowe oferuje natomiast ograniczone możliwości w porównaniu z pełną wersją silnika.
+
+Podsumowując, MuJoCo jest narzędziem pozwalającym na przeprowadzanie zaawansowanych symulacji fizycznych.
+Jego głównymi zaletami są szerokie możliwości modelowania oddziaływań pomiędzy obiektami, obsługa deformacji oraz wydajne przetwarzanie symulacji.
+Dzięki temu program dobrze sprawdza się w badaniu zachowania robotów i innych układów dynamicznych.
