@@ -1,6 +1,68 @@
 \subsection{Program 3}
-% Coś napisać jak wcześniej
+Rapier jest silnikiem fizyki 2D i 3D napisanym w języku Rust.
+Skierowany do aplikacji potrzebujących symulacji czasu rzeczywistego takie jak gry video, animcje i robotyka.
+Twórcy udostępniają również wtyczke do silnika gier Bevy,
+interfejsy programistyczny do języka Rust oraz dowiązania do języków Python, JavaScript i C\cite{RapierBevyPlugin, RapierUserGuides}.
+Program ten pozwala na symulacje ciał sztywnych, przegubów, ciał miękkich wspiera wydarzenia kontaktów i sensory\cite{RapierDocs}.
 
 \subsubsection{Demo 2D}
+Demo 2D składa się z wielu scen demonstracyjnych.
+Sceny dotyczą kolizji, dynamiki ciał, połączeń obiektów, ciał miękkich i obiektów kontrolowanych przez użytkownika.
+Rys. \ref{Fig:Rapier2DRestitution} przedstawia wiersz kół, ze zmniejszającym się współczynnikiem restytucji od lewej do prawej.
+Współczynnik ten definiuje jaka ilość energii powinna zostać zachowana po kolizji.
+Przyjmuje wartości z zakresu 1 do 0, gdzie 0 oznacza, że cała energia kinetyczna jest absorbowana w kolizji.  
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/rapier_2D_restitution.png}
+    \caption{Scena 2D demonstrująca wpływ współczynnika restytucji}
+    \label{Fig:Rapier2DRestitution}
+\end{figure}
+
 \subsubsection{Demo 3D}
+Demo 3D zawiera wiele odpowiedników scen 3D rozszerzonych o dodatkowy wymiar oraz całkiem nowe sceny.
+Rys. \ref{Fig:Rapier3DTower} przedstawia wieże zbudowaną z 5321 identycznych klocków.
+Prezentuje to możliwość programu do symulowania wielu współzależnych obiektów.
+Wymaga dużej stabilności solvera oraz wydajności by przetworzyć tyle kontaktów.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=8cm]{figures/rapier_3D_wieża.png}
+    \caption{Scena 3D demonstrująca możliwości programu}
+    \label{Fig:Rapier3DTower}
+\end{figure}
+
+Przeguby są ważną częścią silników fizyki, pozwalają na tworzenie mechanizmów łącząc wiele obiektów ze sobą.
+Na rys. \ref{Fig:Rapier3DPrzeguby} widać różne grupy obiektów.
+Obiekty połączone są przegubami ograniczającymi różne stopnie swobody.
+Przykładowo relatywną pozycje, odległość, kąt lub ich kombinacje.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/rapier_3D_więzy.png}
+    \caption{Scena 3D demonstrująca różne przeguby}
+    \label{Fig:Rapier3DPrzeguby}
+\end{figure}
 \subsubsection{Ocena możliwości programu}
+
+Rapier jest wydajnym silnikiem fizyki umożliwiającym przeprowadzanie symulacji 2D i 3D.
+Pozwala na odwzorowanie zachowania ciał sztywnych i miękkich, wykrywanie kolizji oraz tworzenie złożonych układów mechanicznych z wykorzystaniem przegubów.
+Program umożliwia również symulowanie interakcji pomiędzy wieloma obiektami jednocześnie, co zostało zaprezentowane na przykładzie wieży składającej się z 5321 klocków.
+
+Do najważniejszych zalet programu należą:
+
+\begin{itemize}
+\item możliwość przeprowadzania symulacji 2D i 3D,
+\item obsługa ciał sztywnych i miękkich,
+\item możliwość tworzenia złożonych mechanizmów za pomocą przegubów,
+\item obsługa sensorów i zdarzeń kontaktu,
+\item integracja z silnikiem Bevy oraz dostępność interfejsów dla różnych języków programowania,
+\end{itemize}
+
+Wykorzystanie pełnych możliwości programu wymaga znajomości programowania oraz odpowiedniego przygotowania środowiska i modeli symulacyjnych.
+Przedstawione dema służą głównie do prezentacji dostępnych funkcji i nie zapewniają tak rozbudowanych możliwości konfiguracji jak samodzielne wykorzystanie biblioteki.
+
+Podsumowując, Rapier jest uniwersalnym i wydajnym narzędziem do symulacji zjawisk fizycznych w dwóch i trzech wymiarach.
+Jego największymi zaletami są obsługa różnych typów ciał, rozbudowany system przegubów oraz możliwość przetwarzania dużej liczby obiektów i ich wzajemnych oddziaływań.
+Dzięki temu znajduje zastosowanie zarówno w tworzeniu gier i animacji, jak i w symulowaniu bardziej złożonych układów mechanicznych.
+
