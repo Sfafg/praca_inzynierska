@@ -1,0 +1,93 @@
+
+digraph Model {
+    layout=neato;
+    splines=false;
+    overlap=true;
+    outputorder=nodesfirst;
+
+    node [
+        shape=polygon,
+        fixedsize=true,
+        label="",
+        style=filled,
+        pin=true
+    ];
+
+    surface [
+        pos="0,0!",
+        width=6,
+        height=0.3,
+        sides=4,
+        orientation=0,
+        fillcolor="#999999",
+        color=black,
+        penwidth=2
+    ];
+
+    box [
+        pos="0,1.15!",
+        width=2,
+        height=2,
+        sides=4,
+        orientation=0,
+        fillcolor="#87CEEB",
+        color=black,
+        penwidth=2
+    ];
+
+    G1 [
+        shape=point,
+        pos="0,0.15!",
+        style=invis
+    ];
+
+    G2 [
+        shape=point,
+        pos="0,-1.15!",
+        style=invis
+    ];
+
+    G1 -> G2 [
+        color=red,
+        penwidth=2,
+        arrowsize=1,
+    ];
+
+    FgLabel [
+        shape=plaintext,
+        label=<<I>F</I><SUB>g</SUB>>
+        fontcolor=red,
+        fontsize=18,
+        pos="0.25,-0.5!",
+        pin=true
+        style=none
+    ];
+
+    N1 [
+        shape=point,
+        pos="0,0.15!",
+        style=invis
+    ];
+
+    N2 [
+        shape=point,
+        pos="0,1.15!",
+        style=invis
+    ];
+
+    N1 -> N2 [
+        color=darkgreen,
+        penwidth=2,
+        arrowsize=1,
+    ];
+
+    FnLabel [
+        shape=plaintext,
+        label=<<I>F</I><SUB>N</SUB>>
+        fontcolor=darkgreen,
+        fontsize=18,
+        pos="0.25,0.5!",
+        pin=true
+        style=none
+    ];
+}

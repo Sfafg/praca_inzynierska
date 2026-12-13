@@ -1,0 +1,150 @@
+\subsection{Dynamika ciał}
+Zadaniem modułu dynamiki ciał jest aktualizacja pozycji i prędkości w odpowiedzi na siły oddziałowujące na dany obiekt.
+Siły zaimplementowane w silniku obejmują: siłę grawitacji, siły kontaktowe oraz siły wynikające z nałożonych więzów.
+Grawitacja jest stała, skierowana zawsze w dół i domyślnie ma wartość $g=9.81$.
+Siły kontaktowe to: tarcie statyczne, tarcie kinetyczne i siła reakcji normalnej.
+
+Tarcie statyczne występuje, gdy dwa obiekty pozostają w kontakcie i nie ma między nimi ruchu względnego w kierunku stycznym do powieszchni.  
+Jest to siła równoważąca inne siły tak aby oba obiekty pozostały we wzajemnym bezruchu,
+dopiero gdy inne siły będą większe niż prawa strona równania (\ref{Eq:StaticFriction}) to zaczną się one względem siebie poruszać.
+
+\begin{equation}
+F_s \leq \mu_s F_n
+\label{Eq:StaticFriction}
+\end{equation}
+gdzie: $F_s$ -- siła tarcia statycznego, $\mu_s$ -- współczynnik tarcia statycznego, $F_n$ -- siła nacisku.\\
+
+Tarcie dynamiczne występuje, gdy dwa obiekty pozostające w kontakcie przesuwają się względem siebie.
+Jest to siła, która przeciwdziała ruchowi względnemu w kierunku stycznym do powierzchni kontaktu.
+Jej wartość jest proporcjonalna do siły nacisku, co opisuje równanie (\ref{Eq:DynamicFriction}).
+Siła nacisku zależy natomiast od oddziaływań między obiektami w kierunku normalnym do powierzchni kontaktu.
+
+\begin{equation}
+F_k = \mu_k F_n 
+\label{Eq:DynamicFriction}
+\end{equation}
+gdzie: $F_k$ -- siła tarcia kinetycznego, $\mu_k$ -- współczynnik tarcia kinetycznego, $F_n$ -- siła nacisku.\\
+
+
+Siła reakcji normalnej zapobiega przenikaniu się obiektów.
+Występuje w momencie kontaktu dwóch ciał i działa w kierunku normalnym do powierzchni styku.
+Jej wartość zależy od masy obiektów, ich przyspieszenia oraz pozostałych sił zewnętrznych działających w kierunku normalnym do powierzchni kontaktu.
+Zasada działania siły reakcji normalnej została przedstawiona na rys. \ref{Fig:Contact},
+gdzie zielona strzałka reprezentuje siłę reakcji normalnej, a czerwona siłę ciężkości.
+Jak widać na rysunku, w przedstawionej sytuacji statycznej siła reakcji normalnej równoważy siłę ciężkości.
+Podobny mechanizm występuje również w sytuacjach dynamicznych.
+Przykładowo, gdy obiekt uderza w inne ciało z określoną prędkością,
+pojawia się siła reakcji normalnej, która przeciwdziała dalszemu przenikaniu się obiektów.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/contact.pdf}
+    \caption{Diagram siły reakcji normalnej}
+    \label{Fig:Contact}
+\end{figure}
+
+
+Parametry dynamiki ciał przedstawiono na rys. \ref{Fig:DynamicsParams}.
+Prędkość początkowa określa prędkość, z jaką będą poruszały się nowo utworzone obiekty.
+Pozycja początkowa pozwala na zmianę punktu, w którym będą pojawiały się obiekty.
+Masa umożliwia tworzenie ciał o różnej masie, co wpływa na ich odpowiedź na działające na nie siły.
+Współczynnik restytucji określa, jaka część prędkości względnej zostanie zachowana po kolizji.
+Pozwala to na symulowanie zderzeń idealnie sprężystych lub niesprężystych.
+Współczynnik tarcia statycznego, zgodnie z wcześniejszym opisem,
+określa wpływ siły nacisku na maksymalną wartość siły tarcia statycznego.
+Współczynnik tarcia kinetycznego określa wartość siły tarcia kinetycznego,
+wpływając na jej zwiększenie lub zmniejszenie.
+Jeżeli dwa obiekty uczestniczące w kolizji mają różne wartości danego współczynnika,
+jego wartość wynikowa jest obliczana jako średnia arytmetyczna wartości przypisanych do obu obiektów.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/app_dynamics_parameters.png}
+    \caption{Parametry określające dynamike ciał}
+    \label{Fig:DynamicsParams}
+\end{figure}
+
+Wpływ współczynnika restytucji przedstawiono na rys. \ref{Fig:AppRestitution}.
+Każda kula rozpoczyna ruch z tej samej wysokości i zerową prędkością początkową.
+Poszczególne kule różnią się wyłącznie wartością współczynnika restytucji, która maleje od lewej do prawej.
+Kula, dla której współczynnik restytucji wynosi jeden, odbija się na wysokość równą wysokości początkowej.
+W idealnym modelu nie dochodzi wówczas do utraty energii mechanicznej podczas zderzenia, dlatego przy braku innych źródeł strat energii kula będzie odbijać się w nieskończoność.
+Z kolei kula, dla której współczynnik restytucji wynosi zero, nie odbija się po zderzeniu.
+Oznacza to, że cała energia kinetyczna związana z ruchem w kierunku normalnym do powierzchni kontaktu zostaje rozproszona.
+Kule o pośrednich wartościach współczynnika restytucji tracą część energii podczas każdego kolejnego zderzenia, w wyniku czego wysokość ich odbicia stopniowo maleje, aż ostatecznie przestają się odbijać.
+
+Wpływ współczynnika tarcia kinetycznego przedstawiono na rys. \ref{Fig:AppFriction}.
+Wszystkie sześciany rozpoczynają ruch w identycznych warunkach początkowych.
+Różnią się wyłącznie wartością współczynnika tarcia kinetycznego, która wzrasta od lewej do prawej.
+Sześcian, dla którego współczynnik tarcia kinetycznego wynosi zero, nie doświadcza oporu ze strony siły tarcia, dzięki czemu nie traci energii na skutek jej działania.
+Wraz ze wzrostem współczynnika tarcia kinetycznego zwiększa się wartość siły tarcia działającej na sześcian.
+Prowadzi to do szybszego zmniejszania jego prędkości, a w konsekwencji do wcześniejszego zatrzymania.
+Sześcian o największym współczynniku tarcia kinetycznego najszybciej traci energię kinetyczną i zatrzymuje się jako pierwszy.
+
+Wpływ współczynnika tarcia statycznego przedstawiono na rys. \ref{Fig:AppStaticFriction}.
+Wszystkie sześciany znajdują się na równiach pochyłych o jednakowym kącie nachylenia.
+Różnią się wyłącznie wartością współczynnika tarcia statycznego, która wzrasta od lewej do prawej.
+Można zauważyć, że sześciany, dla których współczynnik tarcia statycznego jest zbyt mały, aby zrównoważyć składową siły ciężkości działającą wzdłuż równi, zaczynają się zsuwać.
+Pozostałe sześciany, dla których współczynnik tarcia statycznego jest wystarczająco duży, pozostają w spoczynku.
+\begin{figure}[ht]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=5.5cm]{figures/app_rest_before.png}
+        \caption{Obiekty na pozycjach początkowych}
+        \label{Fig:rest_before}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=5.5cm]{figures/app_rest_after.png}
+        \caption{Obiekty po pierwszej kolizji}
+        \label{Fig:rest_after}
+    \end{subfigure}
+
+    \caption{Scena z kulami, w której współczynnik restytucji maleje od lewej do prawej}
+    \label{Fig:AppRestitution}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=5.5cm]{figures/app_friction_before.png}
+        \caption{Obiekty na pozycjach początkowych}
+        \label{Fig:friction_before}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=5.5cm]{figures/app_friction_after.png}
+        \caption{Obiekty po kilku krokach symulacji}
+        \label{Fig:friction_after}
+    \end{subfigure}
+
+    \caption{Scena z sześcianami, w której współczynnik tarcia kinetycznego wzrasta od lewej do prawej}
+    \label{Fig:AppFriction}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=6cm]{figures/app_static_before.png}
+        \caption{Obiekty na pozycjach początkowych}
+        \label{Fig:static_before}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=6cm]{figures/app_static_after.png}
+        \caption{Obiekty po kilku krokach symulacji}
+        \label{Fig:static_after}
+    \end{subfigure}
+
+    \caption{Scena z sześcianami na równi pochyłej, w której współczynnik tarcia statycznego wzrasta od lewej do prawej}
+    \label{Fig:AppStaticFriction}
+\end{figure}
