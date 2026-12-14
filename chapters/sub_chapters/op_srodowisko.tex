@@ -1,1 +1,55 @@
 \subsection{Środowisko symulacji}
+
+Środowisko symulacji określa warunki, w jakich odbywa się symulowanie obiektów fizycznych.
+Jego właściwości wpływają zarówno na zachowanie obiektów, jak i na dokładność oraz wydajność obliczeń.
+Do najważniejszych parametrów środowiska należą: długość kroku symulacji,
+siła i kierunek grawitacji, liczba podkroków, liczba iteracji oraz sposób partycjonowania przestrzeni.
+
+Długość kroku symulacji określa, ile czasu upływa podczas jednego kroku symulacji.
+Mniejsze wartości spowalniają postrzegany upływ czasu i zwiększają dokładność symulacji.
+Grawitacja określa siłę i kierunek przyspieszenia grawitacyjnego działającego na obiekty.
+Liczba podkroków określa, na ile mniejszych części dzielony jest pojedynczy krok symulacji.
+Większa liczba podkroków zwiększa dokładność i stabilność symulacji, ale obciąża procesor.
+Liczba iteracji określa, ile razy solver fizyczny wykonuje obliczenia związane z kolizjami i więzami.
+Partycjonowanie przestrzeni określa sposób organizacji przestrzeni,
+który ogranicza liczbę sprawdzanych par obiektów i przyspiesza wykrywanie potencjalnych kolizji.
+
+Interfejs użytkownika aplikacji wraz z pozostałymi parametrami,
+które zostaną omówione w dalszej części pracy, przedstawiono na rys. \ref{Fig:AppMainView}. 
+Umożliwia on również zatrzymanie i wznowienie symulacji,
+przejście o jeden krok symulacji oraz dodawanie nowych obiektów o zadanych parametrach
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=15cm]{figures/app_main_view.png}
+    \caption{Interfejs aplikacji}
+    \label{Fig:AppMainView}
+\end{figure}
+
+Liczba podkroków ma szczególne znaczenie w sytuacjach,
+gdy na obiekty działają duże siły, np. gdy są ułożone jeden na drugim w wysokiej kolumnie.
+Obiekty znajdujące się niżej są wówczas obciążane przez te położone wyżej, co może prowadzić do niedokładnego rozwiązywania kolizji.
+Wpływ tego parametru przedstawiono na rys. \ref{Fig:AppSubsteps}.
+Po lewej stronie widoczne jest wzajemne przenikanie się kul oraz
+znacznie mniejsza wysokość wieży w porównaniu z symulacją przedstawioną po prawej stronie.
+
+
+\begin{figure}[ht]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=5.5cm]{figures/app_substeps_2.png}
+        \caption{Symulacja z liczbą podkroków równą 2}
+        \label{Fig:substeps2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=5.5cm]{figures/app_substeps_16.png}
+        \caption{Symulacja z liczbą podkroków równą 16}
+        \label{Fig:substeps16}
+    \end{subfigure}
+
+    \caption{Porównanie wpływu ilości podkroków dla wieży z jednakowych kul}
+    \label{Fig:AppSubsteps}
+\end{figure}
