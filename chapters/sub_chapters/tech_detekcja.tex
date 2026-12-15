@@ -1,0 +1,110 @@
+\subsubsection{Implementacja detekcji kolizji}
+%Opis modułu X, zasada działania (algorytm), kody źródłowe i omówienie.
+
+Detekcja kolizji składa się z kilku kolejnych kroków, gdzie każdy ma za zadanie określić z większą precyzją czy i w jaki sposób obiekty ze sobą kolidują. 
+Podział ten wynika z wymagań obliczeniowych potrzebnych do określenia dokladnych parametrów kolizji.
+Chcemy jak najszybciej odrzucić jak najwięcej par obiektów, które możemy zapewnic ze nie będą ze sobą kolidowały.
+
+Na początku symulacji określane są pary obiektów, które potencjalnie mogą się ze sobą zderzyć.
+Dzięki temu w kolejnych podkrokach symulacji sprawdzane są już tylko te pary, a nie wszystkie obiekty.
+Pozwala to ograniczyć ilość obliczeń i poprawić wydajność, szczególnie gdy zwiększana jest liczba podkroków.
+Możliwość wystąpienia kolizji określa się na podstawie rozmiaru sfer ograniczających obiekty oraz przewidywanej odległości, jaką mogą one pokonać w czasie jednego kroku symulacji.
+Przyjmuje się przy tym, że obiekty poruszają się ze stałą prędkością. Aby uwzględnić możliwość wystąpienia przyspieszenia,
+przewidywana droga jest dodatkowo mnożona przez współczynnik $k$, gdzie $k \geq 1$.
+W ten sposób uwzględniany jest pewien zapas, który zmniejsza ryzyko pominięcia potencjalnej kolizji.
+Zależność tę można zapisać jako $k\Delta t v$ \cite{PBDBodies}.
+
+Następnie w każdym podkroku wykonuje się ogólna faza wykrywania kolizji.
+Polega na odrzuceniu par obiektów, których sfery ograniczające się nie przecinają,
+oraz takich, dla których najbliższe sobie punkty, rzutowane na oś przechodzącą przez środki obiektów, nie nachodzą na siebie.
+Odrzucanie par na podstawie sfer ograniczających przedstawiono na rys. \ref{Fig:BroadPhaseSpheres}.
+Pokazano na nim przypadek, w którym nie można odrzucić danej pary obiektów, ponieważ ich sfery ograniczające nachodzą na siebie.
+Sposób odrzucania par na podstawie rzutowania na oś przechodzącą przez środki obiektów przedstawiono na rys. \ref{Fig:BroadPhaseSAT}.
+Najbliższe sobie punkty obu obiektów zostały rzutowane na tę oś.
+Widać, że otrzymane przedziały nie nachodzą na siebie, co oznacza, że znaleziono oś rozdzielającą, pozwalającą odrzucić daną parę obiektów.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/broad_phase.pdf}
+    \caption{Diagram odrzucania kolizji na podstawie sfer ograniczających}
+    \label{Fig:BroadPhaseSpheres}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=10cm]{figures/broad_phase_sat.pdf}
+    \caption{Diagram odrzucania kolizji na podstawie rzutowania punktów}
+    \label{Fig:BroadPhaseSAT}
+\end{figure}
+
+Po odrzuceniu par obiektów w fazie ogólnej następuje szczegółowa faza wykrywania kolizji.
+Jej zadaniem jest dokładne sprawdzenie, czy dane obiekty ze sobą kolidują, a jeśli tak, określenie parametrów tej kolizji.
+Dla niektórych kombinacji typów obiektów wykorzystano specjalne funkcje uwzględniające ich właściwości, np. dla kolizji typu kula–kula.
+Pozwala to na analityczne wyznaczenie wyników detekcji w przypadkach, w których jest to możliwe.
+W pozostałych przypadkach wykorzystywany jest algorytm odległości Gilberta–Johnsona–Keerthiego (GJK) , który sprawdza, czy obiekty się przecinają.
+Jeśli kolizja zostanie wykryta, uruchamiany jest algorytm rozszerzającego się wielościanu (EPA), służący do wyznaczenia jej parametrów \cite{GJK, EPA}.
+
+Algorytmy GJK i EPA wykorzystują różnicę Minkowskiego, którą można rozumieć jako zbiór wszystkich możliwych różnic między punktami należącymi do obiektów A i B \cite{Minkowski}.
+Jeżeli obiekty mają ze sobą punkty wspólne, to ich różnica Minkowskiego będzie zawierała punkt zerowy.
+Algorytm GJK wykorzystuje tę właściwość, próbując utworzyć wewnątrz różnicy Minkowskiego sympleks.
+Sympleks to figura geometryczna będąca uogólnieniem punktu, odcinka, trójkąta lub czworościanu na przestrzenie o większej liczbie wymiarów.
+Celem algorytmu jest sprawdzenie, czy sympleks zawiera początek układu współrzędnych.
+Jeżeli algorytmowi uda się znaleźć taki sympleks, oznacza to, że obiekty kolidują ze sobą. Jeżeli nie jest to możliwe, obiekty nie kolidują.
+
+W przypadku wykrycia kolizji sympleks utworzony przez algorytm GJK przekazywany jest do algorytmu EPA.
+Na jego podstawie tworzony jest początkowy wielościan, który następnie jest stopniowo rozszerzany.
+W każdej iteracji wybierana jest ściana wielościanu znajdująca się najbliżej początku układu współrzędnych.
+Następnie obliczana jest jej normalna, a w wyznaczonym kierunku wyszukiwany jest najbardziej wysunięty punkt różnicy Minkowskiego obiektów.
+Nowy punkt dodawany jest do wielościanu w taki sposób, aby zachować jego wypukłość.
+Proces ten powtarzany jest do momentu, w którym różnica między odległością nowego punktu podparcia a odległością wybranej ściany od początku układu współrzędnych staje się mniejsza od zadanej tolerancji.
+Pozwala to na iteracyjne wyznaczenie przybliżonej głębokości penetracji, jej kierunku oraz punktów kontaktu obiektów.
+
+Do wyznaczania różnicy Minkowskiego wykorzystywana jest funkcja podparcia.
+Zwraca ona punkt obiektu, który jest najbardziej wysunięty w zadanym kierunku.
+Takie podejście jest stosunkowo proste w implementacji zarówno dla podstawowych figur geometrycznych, jak i dowolnych siatek geometrycznych.
+
+
+% \listing{auxiliary/ColliderManager.cpp}{409}{433}{Funkcja zwracająca potencjalne pary obiektów}{Lst:PotentialObjects}
+
+\begin{lstlisting}[language=C++,caption=Funkcja zwracająca potencjalne pary obiektów,label={Lst:PotentialObjects}]
+std::unordered_set<CollisionPair, CollisionPair::Hash> ColliderManager::GetPossibleColliders_Brute(double deltaT) {
+    std::unordered_set<CollisionPair, CollisionPair::Hash> pairs;
+
+    const float k = 4;
+    for (auto &&i : components) {
+        double speed = glm::length(i.GetComponent<RigidBody>().velocity);
+
+        double radiusA = i.boundingSphereRadius * (speed * deltaT * k + 1);
+        dvec3 positionA = i.GetComponent<Transform>().position;
+        for (auto &&j : components) {
+            if (&i == &j) continue;
+            if (pairs.contains(CollisionPair{&j, &i}) || pairs.contains(CollisionPair{&i, &j})) continue;
+
+            speed = glm::length(j.GetComponent<RigidBody>().velocity);
+
+            double radiusB = j.boundingSphereRadius * (speed * deltaT * k + 1);
+            dvec3 positionB = j.GetComponent<Transform>().position;
+            glm::dvec3 d = positionB - positionA;
+
+            if (glm::dot(d, d) >= pow(radiusA + radiusB, 2)) continue;
+            pairs.insert(CollisionPair{&i, &j});
+        }
+    }
+    return pairs;
+}
+\end{lstlisting}
+% Funkcja przedstawiona na listingu \ref{Lst:PotentialObjects} implementuje
+% \listing{auxiliary/ColliderManager.cpp}{224}{283}{Funkcja odpowiedzialna za detekcję kolizji między obiektami}{Lst:CollisionDetection}
+% \listing{auxiliary/ColliderManager.cpp}{15}{87}{Implementacja algorytmu GJK}{Lst:GJK}
+% \listing{auxiliary/ColliderManager.cpp}{127}{197}{Implementacja algorytmu EPA}{Lst:EPA}
+% Algorytm GJK, EPA
+% Kroki:
+%     - Zebranie potencjalnych obiektów.
+%     - Dla podkroków:
+%         - Broad faze 
+%             - Sprawdzenie bounding sfer
+%             - Separating axis theorem dla supportu
+%         - Wykrywanie kolizji dla specjalnych przypadków np. kula-kula
+%         - Wykrywanie kolizji dla pozostałych przypadków
+%             - GJK (sprawdza czy jest kolizja)
+%             - EPA (daje informacje o kolizji jak głębokość, punkt kolizji i normalną)
+

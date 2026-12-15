@@ -1,0 +1,72 @@
+graph Square {
+    layout=neato;
+    splines=false;
+    overlap=true;
+    outputorder=edgesfirst;
+
+    node [
+        shape=circle,
+        width=0.05,
+        height=0.05,
+        fixedsize=true,
+        label="",
+        style=filled,
+        fillcolor=black,
+        color=black
+    ];
+
+    edge [
+        color=black,
+        penwidth=1
+    ];
+
+    A [pos="0,0!"];
+    B [pos="2,0!"];
+    C [pos="2,2!"];
+    D [pos="0,2!"];
+
+    A -- B -- C -- D -- A;
+
+
+    E [pos="3.5,0!"];
+    F [pos="2.5,1.5!"];
+    G [pos="3,2!"];
+
+    E -- F -- G -- E;
+
+
+    node [
+        color=green
+        fillcolor=green
+    ];
+
+    P1 [pos="1,1!"];
+
+    node [
+        color=red
+        fillcolor=red
+    ];
+    P2 [pos="3,1!"];
+
+    node [
+        color=none
+        fillcolor=none
+    ];
+    edge [
+        style=dotted
+        color=blue,
+        penwidth=1.5
+    ];
+    P1_ [pos="-0.5,1!"]
+    P2_ [pos="4.5,1!"]
+    P1_--P2_
+
+    node [
+        color=blue
+        fillcolor=blue
+        width=0.1,
+        height=0.1,
+    ];
+    C1 [pos="2.5,1!"]
+    C2 [pos="2,1!"]
+}
