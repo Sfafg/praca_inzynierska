@@ -1,19 +1,41 @@
 \section{Wnioski}
-Rozdział wnioski nie może składać się z podrozdziałów; powinien składać się z takich
-samych akapitów jak Wstęp, ale napisanych w czasie przeszłym i inaczej sformułowanych:
+Przegląd dostępnych rozwiązań wykazał, że rynek oprogramowania przeznaczonego do symulacji zjawisk fizycznych obejmował zarówno uniwersalne aplikacje, jak i wyspecjalizowane silniki fizyczne.
+Dostępne narzędzia, takie jak Blender, MuJoCo oraz Rapier, obejmowały zróżnicowany zakres funkcjonalności, między innymi symulację dynamiki ciał sztywnych i miękkich, wykrywanie kolizji oraz wizualizację wyników.
+Poszczególne rozwiązania różniły się przeznaczeniem, wydajnością, obsługiwanymi zjawiskami fizycznymi oraz możliwościami integracji.
 
-I akapit: w zależności od tematyki pracy: ogólny stan rynku.
+Głównym celem pracy było opracowanie i wykorzystanie biblioteki umożliwiającej symulację dynamiki ciał sztywnych, wykrywanie kolizji oraz obliczanie odpowiedzi na kolizje dowolnych brył wypukłych.
+W ramach realizacji założeń opracowano również mechanizmy tworzenia i obsługi więzów pomiędzy obiektami, pozwalające na definiowanie zależności oraz wzajemnych oddziaływań w symulowanym środowisku.
+Dodatkowo przygotowano aplikację demonstracyjną, która umożliwiła prezentację możliwości oraz działania zaimplementowanych mechanizmów.
+Tym samym założone cele pracy zostały zrealizowane.
 
-II akapit: główne cele pracy (podkreślić, że zostały zrealizowane) .
+Podczas realizacji pracy napotkano trudności związane z doborem odpowiedniego algorytmu wykrywania kolizji oraz zapewnieniem stabilności symulacji fizycznej.
+W trakcie prac rozważono i wstępnie zaimplementowano trzy algorytmy wykrywania kolizji między obiektami: SAT (Separating Axis Theorem), MPR (Minkowski Portal Refinement) oraz GJK w połączeniu z EPA.
+W przypadku algorytmu SAT zauważono trudności związane z jego zastosowaniem do bardziej skomplikowanych brył, szczególnie tych o powierzchniach krzywoliniowych.
+Z kolei podczas pracy z algorytmem MPR zaobserwowano problemy z uzyskiwaniem dokładnych informacji o kolizjach przy dużej głębokości penetracji.
+Ostatecznie zdecydowano się na wykorzystanie algorytmów GJK i EPA, które w trakcie implementacji pozwalały uzyskiwać oczekiwane informacje o kolizjach i obsługiwać dowolne bryły wypukłe.
+Problemy ze stabilnością symulacji starano się wyeliminować poprzez identyfikację i poprawienie miejsc w kodzie, w których mogło dochodzić do dzielenia przez zero.
+Skorygowano również inne błędy, między innymi związane z wykorzystywaniem tensorów bezwładności zdefiniowanych w przestrzeni lokalnej do obliczania zmian zachodzących w przestrzeni globalnej bez uprzedniej transformacji tych tensorów.
+Dodatkowo wprowadzono podkroki symulacji, zwiększające liczbę obliczeń wykonywanych w jednostce czasu symulacji.
+Rozwiązanie to przyczyniło się do poprawy stabilności jej działania.
 
-III akapit: nowe ujęcie w zakresie pracy: Wyszczególnienie nowego ujęcia w omawianym
-akapicie można przyjąć postać: "Do pracy wprowadzono następujące nowe
-rozwiązania..." lub "Elementem nowości wprowadzonym do pracy jest..." lub „Nowym
-ujęciem tematyki poruszanej w pracy jest …”
+Praca została przygotowana w sposób umożliwiający jej dalszą rozbudowę.
+Jednym z możliwych kierunków rozwoju jest uproszczenie procesu tworzenia więzów między obiektami oraz dodanie nowych ich typów.
+Kolejnym rozszerzeniem mogłoby być wprowadzenie obsługi ciał miękkich i płynów z pełnym sprzężeniem dwukierunkowym.
+Pozwoliłoby to na symulowanie wzajemnych oddziaływań między różnymi rodzajami obiektów
+Ostatnim kierunkiem rozwoju jest przystosowanie symulacji do środowisk sieciowych, na przykład gier wieloosobowych.
+Wymagałoby to synchronizacji stanu symulacji między urządzeniami oraz uwzględnienia opóźnień sieciowych.
 
-IV akapit: podczas realizacji pracy, autor napotkał na kilka problemów; wymienić dwa,
-trzy i w kilku zdaniach napisać jak każdy z nich został rozwiązany
+% Rozdział wnioski nie może składać się z podrozdziałów; powinien składać się z takich
+% samych akapitów jak Wstęp, ale napisanych w czasie przeszłym i inaczej sformułowanych:
 
-V akapit: "Praca napisana jest w formie pozwalającej na jej rozbudowę." Tutaj trzeba
-dodać, jakie elementy czy moduły mogłyby (według autora) uatrakcyjnić pracę.
-Wymienić dwa, trzy i krótko opisać.
+% I akapit: w zależności od tematyki pracy: ogólny stan rynku.
+% II akapit: główne cele pracy (podkreślić, że zostały zrealizowane) .
+% III akapit: nowe ujęcie w zakresie pracy: Wyszczególnienie nowego ujęcia w omawianym
+% akapicie można przyjąć postać: "Do pracy wprowadzono następujące nowe
+% rozwiązania..." lub "Elementem nowości wprowadzonym do pracy jest..." lub „Nowym
+% ujęciem tematyki poruszanej w pracy jest …”
+% IV akapit: podczas realizacji pracy, autor napotkał na kilka problemów; wymienić dwa,
+% trzy i w kilku zdaniach napisać jak każdy z nich został rozwiązany
+% V akapit: "Praca napisana jest w formie pozwalającej na jej rozbudowę." Tutaj trzeba
+% dodać, jakie elementy czy moduły mogłyby (według autora) uatrakcyjnić pracę.
+% Wymienić dwa, trzy i krótko opisać.
