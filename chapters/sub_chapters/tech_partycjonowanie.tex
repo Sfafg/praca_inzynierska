@@ -1,2 +1,240 @@
 \subsubsection{Implementacja partycjonowania przestrzeni}
-%Opis modułu Z, zasada działania (algorytm), kody źródłowe i omówienie.
+Partycjonowanie przestrzeni umożliwia szybkie wyszukiwanie obiektów znajdujących się w pobliżu zadanego punktu.
+W aplikacji zaimplementowano dwie metody partycjonowania przestrzeni.
+
+Pierwszą z nich jest przestrzenna tablica haszująca \cite{SpatialHashing}.
+Metoda ta polega na podziale przestrzeni na komórki o określonych wymiarach.
+Następnie dla każdego obiektu wyznaczane są współrzędne komórek, które zajmuje.
+Jeden obiekt może znajdować się jednocześnie w wielu komórkach.
+Wyznaczone współrzędne komórek są przekazywane do funkcji skrótu, która zwraca wartość liczbową wykorzystywaną jako indeks w tablicy list o ustalonym rozmiarze.
+Każdy element tej tablicy przechowuje listę wskaźników na obiekty przypisane do danej wartości funkcji skrótu.
+Zwiększenie rozmiaru tablicy pozwala ograniczyć liczbę kolizji funkcji skrótu, jednak wiąże się z większym zużyciem pamięci.
+W celu wyszukania obiektów znajdujących się w pobliżu zadanego punktu wystarczy wyznaczyć komórki, które przecinają się z poszukiwanym obszarem.
+Następnie obliczyć dla nich wartości funkcji skrótu i pobrać obiekty zapisane na odpowiadających im listach.
+
+Drugą metodą partycjonowania przestrzeni jest hierarchiczne drzewo brył ograniczających (BVH) \cite{BVH}.
+W pierwszej kolejności wyznaczana jest bryła ograniczająca obejmująca całą scenę.
+Następnie dla każdego obiektu obliczane są współrzędne jego środka względem tej bryły.
+Współrzędne te są normalizowane, przekształcane na wartości całkowitoliczbowe z określoną dokładnością, a następnie kodowane za pomocą kodu Mortona \cite{MortonEncoding}.
+Dzięki kodowaniu Mortona obiekty znajdujące się blisko siebie w przestrzeni zazwyczaj otrzymują zbliżone wartości kodów.
+Po posortowaniu obiektów według tych wartości uzyskuje się listę, w której obiekty położone blisko siebie w przestrzeni mają tendencję do zajmowania sąsiednich pozycji.
+Na podstawie posortowanej listy budowane jest drzewo binarne.
+Lista jest rekurencyjnie dzielona na dwie części o zbliżonej liczbie elementów, aż do uzyskania węzłów liściowych zawierających pojedyncze obiekty.
+Następnie dla każdego węzła wyznaczana jest bryła ograniczająca obejmująca wszystkie obiekty znajdujące się w jego poddrzewie.
+Węzły wewnętrzne otrzymują bryły ograniczające obejmujące bryły swoich dzieci.
+W celu wyszukania obiektów znajdujących się w pobliżu zadanego punktu wystarczy przejść przez drzewo od korzenia, odrzucając wszystkie węzły, których bryły ograniczające nie przecinają się z poszukiwanym obszarem.
+Dzięki temu pojedyncze sprawdzenie przecięcia pozwala pominąć całe poddrzewo, co znacząco ogranicza liczbę sprawdzanych obiektów i przyspiesza wyszukiwanie.
+
+\begin{lstlisting}[language=C++,caption=Metoda dodająca obiekt do przestrzennej tablicy haszującej,label={Lst:SPGInsert}]
+void SpatialHashGrid::Insert(Collider *object, double margin) {
+    glm::ivec3 minBounds = {INT_MAX, INT_MAX, INT_MAX};
+    glm::ivec3 maxBounds = {INT_MIN, INT_MIN, INT_MIN};
+
+    glm::dvec3 extremeDirections[] = {glm::dvec3(-1, 0, 0), glm::dvec3(1, 0, 0), glm::dvec3(0, 1, 0),
+                                      glm::dvec3(0, -1, 0), glm::dvec3(0, 0, 1), glm::dvec3(0, 0, -1)};
+
+    Collider &collider = object->GetComponent<Collider>();
+    for (auto &&i : extremeDirections) {
+        glm::dvec3 extremePoint = collider.SupportMapping(i) + i * (1 + margin);
+        glm::ivec3 extremeExtend = extremePoint / (double)cellSize;
+        minBounds.x = std::min(minBounds.x, extremeExtend.x);
+        minBounds.y = std::min(minBounds.y, extremeExtend.y);
+        minBounds.z = std::min(minBounds.z, extremeExtend.z);
+        maxBounds.x = std::max(maxBounds.x, extremeExtend.x);
+        maxBounds.y = std::max(maxBounds.y, extremeExtend.y);
+        maxBounds.z = std::max(maxBounds.z, extremeExtend.z);
+    }
+
+    for (int x = minBounds.x; x <= maxBounds.x; x++) {
+        for (int y = minBounds.y; y <= maxBounds.y; y++) {
+            for (int z = minBounds.z; z <= maxBounds.z; z++) {
+                auto point = glm::ivec3{x, y, z};
+                buckets[Hash(point)].push_back(object);
+            }
+        }
+    }
+}
+\end{lstlisting}
+Dodawanie obiektów do przestrzennej tablicy haszującej zostało przedstawione na listingu \ref{Lst:SPGInsert}.
+Najpierw dla każdego z 6 kierunków wyznaczany jest ekstremalny punkt (linijka 10), który następnie zmieniany jest w zakres komórek.
+Nastepnie w pętlach zagnieżdżonych na linijach 20 do 27, dla wszystkich zawartych komórek obliczany jest indeks listy w tabeli za pomocą funkcji skrótu.
+Obiekt zostaje przypisany do wybranej listy.
+
+\begin{lstlisting}[language=C++,caption=Funkcja skrótu dla obiektów,label={Lst:SPGHash}]
+unsigned int SpatialHashGrid::Hash(Collider *object) const {
+    glm::vec3 pos = object->GetComponent<Transform>().position;
+    glm::ivec3 id(
+        pos.x / cellSize,
+        pos.y / cellSize,
+        pos.z / cellSize,
+    );
+    return Hash(id);
+}
+unsigned int SpatialHashGrid::Hash(glm::ivec3 p) const {
+    return (unsigned int)((p.x * 3856093) ^ (p.y * 19349663) ^ (p.z * 83492791)) % buckets.size();
+}
+\end{lstlisting}
+Funkcja skrótu przedstawiona została na listingu \ref{Lst:SPGHash}.
+Pozycja zmienno przecinkowa zmieniana jest na indeks komórki, a następnie każdy z komponentów indeksu mnożony jest przez dużą liczbę pierwszą i ze sobą xorowane.
+Na końcu liczba ta przekształcana jest w indeks tabeli list, przez operacje modulo.
+
+\begin{lstlisting}[language=C++,caption=Metoda zwracająca zbiór obiektów w pobliżu podanego obiektu,label={Lst:SPGQuery}]
+std::set<Collider *> SpatialHashGrid::Query(Collider *object, double margin) const {
+    glm::ivec3 minBounds = {INT_MAX, INT_MAX, INT_MAX};
+    glm::ivec3 maxBounds = {INT_MIN, INT_MIN, INT_MIN};
+
+    glm::dvec3 extremeDirections[] = {glm::dvec3(-1, 0, 0), glm::dvec3(1, 0, 0), glm::dvec3(0, 1, 0),
+                                      glm::dvec3(0, -1, 0), glm::dvec3(0, 0, 1), glm::dvec3(0, 0, -1)};
+
+    Collider &collider = object->GetComponent<Collider>();
+    for (auto &&i : extremeDirections) {
+        glm::dvec3 extremePoint = collider.SupportMapping(i) + i * (1 + margin);
+        glm::ivec3 extremeExtend = extremePoint / (double)cellSize;
+        minBounds.x = std::min(minBounds.x, extremeExtend.x);
+        minBounds.y = std::min(minBounds.y, extremeExtend.y);
+        minBounds.z = std::min(minBounds.z, extremeExtend.z);
+        maxBounds.x = std::max(maxBounds.x, extremeExtend.x);
+        maxBounds.y = std::max(maxBounds.y, extremeExtend.y);
+        maxBounds.z = std::max(maxBounds.z, extremeExtend.z);
+    }
+    std::set<Collider *> ret;
+    for (int x = minBounds.x; x <= maxBounds.x; x++) {
+        for (int y = minBounds.y; y <= maxBounds.y; y++) {
+            for (int z = minBounds.z; z <= maxBounds.z; z++) {
+                auto point = glm::ivec3{x, y, z};
+                for (auto &&i : buckets[Hash(point)])
+                    if (i != object) ret.insert(i);
+            }
+        }
+    }
+    return ret;
+}
+\end{lstlisting}
+Na listingu \ref{Lst:SPGQuery} przedstawiono implementacje znajdowania obiektów w pobliżu wybranego obiektu.
+Najpierw tak jak przy dodawaniu obliczany jest zakres komórek dla obiektu, a następnie dla każdej komórki obliczany indeks w tabeli.
+Listy obiektów z każdej komórki dodawane są do wyniku.
+W przypadku kolizji funkcji skrótu, zostaną zwrócone dodatkowe obiekty, nie jest to jedna problemem ponieważ zostaną one odrzucone później.
+
+\begin{lstlisting}[language=C++,caption=Metoda rekurencyjnie tworząca drzewo z posortowanej listy obiektów,label={Lst:BVHCreate}]
+BVH::Node *BVH::CreateSubTree(const std::vector<Pair> list, int begin, int end) {
+    if (begin == end) { return new BVH::Node(list[begin].c, deltaT); }
+    int m = (begin + end) / 2;
+    BVH::Node *left = CreateSubTree(list, begin, m);
+    BVH::Node *right = CreateSubTree(list, m + 1, end);
+    return new BVH::Node(left, right);
+}
+\end{lstlisting}
+Tworzenie drzewa hierarchicznych brył ograniczających zostało przedstawione na listingu \ref{Lst:BVHCreate}.
+Jeżeli lista obiektów przypisanych do tego węzła nie jest równa 1 to lista jest dzielona przez środek.
+Pierwsza część trafia do lewego poddrzewa, a druga część do prawego.
+
+\begin{lstlisting}[language=C++,caption=Metody do kodowania mortona danego obiektu,label={Lst:BVHMorton}]
+unsigned int BVH::ExpandBits(unsigned int v)
+{
+    v = (v * 0x00010001) & 0xFF0000FF;
+    v = (v * 0x00000101) & 0x0F00F00F;
+    v = (v * 0x00000011) & 0xC30C30C3;
+    v = (v * 0x00000005) & 0x49249249;
+    return v;
+}
+
+unsigned int BVH::MortonCode(const Collider& c)
+{
+    dvec3 p = c.GetComponent<Transform>().position;
+    p -= worldMin;
+    p /= worldMax - worldMin;
+    p = clamp(p, { 0, 0, 0 }, { 1, 1, 1 });
+    p *= 1024;
+
+    unsigned int x = ExpandBits(p.x);
+    unsigned int y = ExpandBits(p.y);
+    unsigned int z = ExpandBits(p.z);
+
+    return x | (y << 1) | (z << 2);
+}
+\end{lstlisting}
+Kodowanie Mortona zostało przedstawione na listingu \ref{Lst:BVHMorton}.
+Pozycja zapisywana jest relatywnie do wskazanego zakresu sceny w zakresie od 0 do 1.
+Następnie współrzędne te skalowane są do zakresu od 0 do 1024.
+W tym przypadku wartość 1024 wynika z tego, że mamy 32bity i 3 współrzędne do zapisania, więc każda z nich będzie zajmować 10bitów.
+Następnie bity współrzędnych są rozszerzane tak aby można było je następnie przepleść. 
+
+\begin{lstlisting}[language=C++,caption=Konstruktory krawędzi drzewa,label={Lst:BVHExpand}]
+BVH::Node::Node(BVH::Node* left, BVH::Node* right) : left(left), right(right)
+{
+    min.x = std::min(left->min.x, right->min.x);
+    min.y = std::min(left->min.y, right->min.y);
+    min.z = std::min(left->min.z, right->min.z);
+    max.x = std::max(left->max.x, right->max.x);
+    max.y = std::max(left->max.y, right->max.y);
+    max.z = std::max(left->max.z, right->max.z);
+}
+
+BVH::Node::Node(Collider* c, double deltaT) : left(nullptr), collider(c)
+{
+    min = { std::numeric_limits<double>::max(), std::numeric_limits<double>::max(), std::numeric_limits<double>::max() };
+    max = { std::numeric_limits<double>::min(), std::numeric_limits<double>::min(), std::numeric_limits<double>::min() };
+    glm::dvec3 extremeDirections[] = { glm::dvec3(-1, 0, 0), glm::dvec3(1, 0, 0), glm::dvec3(0, 1, 0),
+                                      glm::dvec3(0, -1, 0), glm::dvec3(0, 0, 1), glm::dvec3(0, 0, -1) };
+
+    const float k = 4;
+    double margin = glm::length(c->GetComponent<RigidBody>().velocity);
+    margin *= deltaT * k;
+
+    for (auto&& i : extremeDirections)
+    {
+        glm::dvec3 extremePoint = collider->SupportMapping(i) + i * (1 + margin);
+        min.x = std::min(min.x, extremePoint.x);
+        min.y = std::min(min.y, extremePoint.y);
+        min.z = std::min(min.z, extremePoint.z);
+        max.x = std::max(max.x, extremePoint.x);
+        max.y = std::max(max.y, extremePoint.y);
+        max.z = std::max(max.z, extremePoint.z);
+    }
+}
+\end{lstlisting}
+Konstruktory węzłów drzewa zostały przedstawione na listingu \ref{Lst:BVHExpand}.
+Konstruktor przyjmujący lewe i prawe poddrzewo, oblicza ogólny punkt minimalny i maksymalny obydwu poddrzew.
+Konstruktor przyjmujący obiekt kolizyjny, tworzy liść drzewa, prostopadłościan ograniczający jest tworzony na podstawie funkcji wsparcia.
+
+\begin{lstlisting}[language=C++,caption=Metoda zwracająca zbiór obiektów w pobliżu podanego obiektu,label={Lst:BVHQuery}]
+void BVH::GetOverlappingColliderPairs(
+    BVH::Node* nodeA, BVH::Node* nodeB, std::vector<std::tuple<Collider*, Collider*>>& ret, bool a
+)
+{
+    if (nodeA->Overlaps(nodeB))
+    {
+        if (nodeA->IsLeaf() && nodeB->IsLeaf())
+        {
+            ret.push_back(std::make_tuple(nodeA->collider, nodeB->collider));
+        }
+        else if (nodeA->IsLeaf())
+        {
+            GetOverlappingColliderPairs(nodeA, nodeB->left, ret);
+            GetOverlappingColliderPairs(nodeA, nodeB->right, ret);
+        }
+        else if (nodeB->IsLeaf())
+        {
+            GetOverlappingColliderPairs(nodeA->left, nodeB, ret);
+            GetOverlappingColliderPairs(nodeA->right, nodeB, ret);
+        }
+        else
+        {
+            GetOverlappingColliderPairs(nodeA->left, nodeB->left, ret, false);
+            GetOverlappingColliderPairs(nodeA->left, nodeB->right, ret, false);
+            GetOverlappingColliderPairs(nodeA->right, nodeB->left, ret, false);
+            GetOverlappingColliderPairs(nodeA->right, nodeB->right, ret, false);
+        }
+    }
+    if (!a) return;
+
+    if (!nodeA->IsLeaf()) GetOverlappingColliderPairs(nodeA->left, nodeA->right, ret);
+    if (!nodeB->IsLeaf()) GetOverlappingColliderPairs(nodeB->left, nodeB->right, ret);
+}
+\end{lstlisting}
+Sposób wyszukiwania par obiektów potencjalnie kolidujących został przedstawiony na listingu \ref{Lst:BVHQuery}.
+Najpierw sprawdzane są dwa główne węzły, jeżeli ze sobą nie kolidują to szukamy osobno par obiektów kolidujących wród ich potomków..
+Jeżeli dane węzły mają część wspólną i żaden nie jest liściem to sprawdzana jest kombinacja ich potomków czyli łącznie cztery kolejne wywołania (linijki 23-26).
+W przypadku gdy tylko jeden węzeł jest liściem to jest on porównywany z potomkami drugiego (linijki 18 i 19).
+Ostatecznie gdy oba węzły na siebie nachodzą i są liśćmi to są dodawane jako para potencjalnie kolidująca.
+Wykorzystanie struktury drzewa pozwala na szybsze znalezienie par obiektów, niż zbieranie ich osobno dla każdego obiektu.
