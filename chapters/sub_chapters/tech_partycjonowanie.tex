@@ -21,7 +21,6 @@ Po posortowaniu obiektów według tych wartości uzyskuje się listę, w której
 Na podstawie posortowanej listy budowane jest drzewo binarne.
 Lista jest rekurencyjnie dzielona na dwie części o zbliżonej liczbie elementów, aż do uzyskania węzłów liściowych zawierających pojedyncze obiekty.
 Następnie dla każdego węzła wyznaczana jest bryła ograniczająca obejmująca wszystkie obiekty znajdujące się w jego poddrzewie.
-Węzły wewnętrzne otrzymują bryły ograniczające obejmujące bryły swoich dzieci.
 W celu wyszukania obiektów znajdujących się w pobliżu zadanego punktu wystarczy przejść przez drzewo od korzenia, odrzucając wszystkie węzły, których bryły ograniczające nie przecinają się z poszukiwanym obszarem.
 Dzięki temu pojedyncze sprawdzenie przecięcia pozwala pominąć całe poddrzewo, co znacząco ogranicza liczbę sprawdzanych obiektów i przyspiesza wyszukiwanie.
 
@@ -75,7 +74,7 @@ unsigned int SpatialHashGrid::Hash(glm::ivec3 p) const {
 }
 \end{lstlisting}
 Funkcja skrótu przedstawiona została na listingu \ref{Lst:SPGHash}.
-Pozycja zmienno przecinkowa zmieniana jest na indeks komórki, a następnie każdy z komponentów indeksu mnożony jest przez dużą liczbę pierwszą i ze sobą xorowane.
+Pozycja zmienno przecinkowa zmieniana jest na indeks komórki, a następnie każdy z komponentów indeksu mnożony jest przez dużą liczbę, po czym łączone są operacją xor.
 Na końcu liczba ta przekształcana jest w indeks tabeli list, przez operacje modulo.
 
 \begin{lstlisting}[language=C++,caption=Metoda zwracająca zbiór obiektów w pobliżu podanego obiektu,label={Lst:SPGQuery}]
@@ -125,7 +124,7 @@ BVH::Node *BVH::CreateSubTree(const std::vector<Pair> list, int begin, int end) 
 }
 \end{lstlisting}
 Tworzenie drzewa hierarchicznych brył ograniczających zostało przedstawione na listingu \ref{Lst:BVHCreate}.
-Jeżeli lista obiektów przypisanych do tego węzła nie jest równa 1 to lista jest dzielona przez środek.
+Jeżeli długość listy obiektów przypisanych do tego węzła nie jest równa 1 to lista jest dzielona przez środek.
 Pierwsza część trafia do lewego poddrzewa, a druga część do prawego.
 
 \begin{lstlisting}[language=C++,caption=Metody do kodowania mortona danego obiektu,label={Lst:BVHMorton}]

@@ -1,7 +1,7 @@
 \subsubsection{Implementacja dynamiki ciał}
 Dynamika ciał została zaimplementowana według algorytmu XPBD (Extended Position Based Dynamics) \cite{XPBD}. Algorytm ten jest rozszerzeniem klasycznego podejścia PBD (Position Based Dynamics) \cite{PBDBodies}, które jest powszechnie stosowane w symulacjach fizycznych, zwłaszcza w kontekście gier komputerowych i animacji. XPBD jest prostym rozszerzeniem tego algorytmu, adresującym problem sztywności więzów zależnie od kroku czasu.
 
-Algorytm XPBD wykonywany jest w kilku etapach: integracji numerycznej prędkości i pozycji, pozycyjnym rozwiązywax
+Algorytm XPBD wykonywany jest w kilku etapach: integracji numerycznej prędkości i pozycji, pozycyjnym rozwiązywaniu więzów, aktualizacji prędkości oraz rozwiązaniu więzów prędkościowych.
 
 Integracja numeryczna polega na uwzględnieniu sił i momentów obrotowych działających zewnętrznie na obiekt, takich jak na przykład siła grawitacji. 
 Następnie zapisywane są aktualne pozycje, rotacje, prędkości liniowe i kątowe obiektów.
@@ -57,7 +57,7 @@ static void Substep(double subDeltaT, std::unordered_set<CollisionPair, Collisio
 }
 \end{lstlisting}
 Listing \ref{Lst:PhysSubstep} przedstawia funkcję wykonującą podkrok, jest to jednocześnie implementacja pętli symulacyjnej algorytmu XPBD.
-W pętli for w linijkach od 3 do 7, dla każdego obiektu podlegającage symulacji wykonywana jest integracja numeryczna, w tym przypadku jedyną siłą zewnętrzną jest grawitacja.
+W pętli for w linijkach od 3 do 7, dla każdego obiektu podlegającego symulacji wykonywana jest integracja numeryczna, w tym przypadku jedyną siłą zewnętrzną jest grawitacja.
 Następnie zbierane są pary obiektów w kolizji, na podstawie tych kolizji tworzone są więzy depenetracyjne.
 W następnej pętli wykonywane jest pozycyjne rozwiązanie więzów, proces ten jest powtarzany według parametru z interfejsu użytkownika.
 Następnie dla wszystkich obiektów aktualizowane są ich prędkości.
@@ -108,7 +108,7 @@ W pierwszej kolejności sprawdzana jest głębokość penetracji, ponieważ mog�
 Następnie obliczana jest odwrotność masy uogólnionej obiektów, z uwzględnieniem ich tensorów bezwładności.
 W linii 13 wyznaczany jest wektor przesunięcia, który pozwala skorygować wzajemne przenikanie się obiektów.
 Ostatni parametr określa miękkość więzu, która w tym przypadku wynosi 0.
-Wyznaczone przesunięcie jest następnie aplikowane do obiektu A, a w przeciwnym kierunku do obiektu B.
+Wyznaczone przesunięcie jest następnie aplikowane do obiektu A i w przeciwnym kierunku do obiektu B.
 
 \begin{lstlisting}[language=C++,caption=Funkcja obliczająca impuls pozycyjny dla więzu,label={Lst:PhysPosDelta}]
 std::tuple<dvec3, double> ApplyPositionDelta(
@@ -121,7 +121,7 @@ std::tuple<dvec3, double> ApplyPositionDelta(
 }
 \end{lstlisting}
 Na listingu \ref{Lst:PhysPosDelta} przedstawiona jest funkcja obliczająca impuls pozycyjny więzu.
-Najpierw obliczany jest mnożnik Lagrange'a, czyli siłę potrzebną do spełnienia danego więzu.
+Najpierw obliczany jest mnożnik Lagrange'a, czyli siła potrzebną do spełnienia danego więzu.
 Następnie tworzony jest impuls w kierunku gradientu więzu.
 
 \begin{lstlisting}[language=C++,caption=Metoda aplikująca impuls pozycyjny,label={Lst:PhysApplyPosImpuls}]

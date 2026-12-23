@@ -40,7 +40,7 @@ Po odrzuceniu par obiektów w fazie ogólnej następuje szczegółowa faza wykry
 Jej zadaniem jest dokładne sprawdzenie, czy dane obiekty ze sobą kolidują, a jeśli tak, określenie parametrów tej kolizji.
 Dla niektórych kombinacji typów obiektów wykorzystano specjalne funkcje uwzględniające ich właściwości, np. dla kolizji typu kula–kula.
 Pozwala to na analityczne wyznaczenie wyników detekcji w przypadkach, w których jest to możliwe.
-W pozostałych przypadkach wykorzystywany jest algorytm odległości Gilberta–Johnsona–Keerthiego (GJK) , który sprawdza, czy obiekty się przecinają.
+W pozostałych przypadkach wykorzystywany jest algorytm odległości Gilberta–Johnsona–Keerthiego (GJK), który sprawdza, czy obiekty się przecinają.
 Jeśli kolizja zostanie wykryta, uruchamiany jest algorytm rozszerzającego się wielościanu (EPA), służący do wyznaczenia jej parametrów \cite{GJK, EPA}.
 
 Algorytmy GJK i EPA wykorzystują różnicę Minkowskiego, którą można rozumieć jako zbiór wszystkich możliwych różnic między punktami należącymi do obiektów A i B \cite{Minkowski}.
@@ -163,8 +163,8 @@ bool ColliderManager::GJK(const Collider &a, const Collider &b, Support *simplex
     const float epsilon = 0.000001;
     simplex[0] = Support(a.GetComponent<Transform>().position, b.GetComponent<Transform>().position);
 
-    if (!IsVectorZero(simplex[0], epsilon)) return false;
-    dvec3 n = glm::normalize(-(dvec3)simplex[0]);
+    dvec3 n(0,1,0);
+    if (!IsVectorZero(simplex[0], epsilon)) n = glm::normalize(-(dvec3)simplex[0]);
     simplex[1] = Support(a, b, n);
 
     double dotProduct = glm::dot((dvec3)simplex[1], n);
@@ -235,15 +235,15 @@ bool ColliderManager::GJK(const Collider &a, const Collider &b, Support *simplex
 Implementacja algorytmu GJK przedstawiona została na listingu \ref{Lst:GJK}.
 Struktura Support pozwala na tworzenie sympleksu, zapamiętując w nim orginalne punkty podparcia obiektów A i B.
 Pierwszy punkt sympleksu dodawany jest w linijce 4, musi się on składać z punktów, które na pewno należą do odpowiednich obiektów, tutaj wybrano ich pozycje.
-Jeżeli punkt ten jest punktem zerowym, oznacza to, że obiekty kolidują ze sobą a funkcja odrazu się kończy.
-W przeciwnym wypadku w linijce 7 obliczany jest wektor normalny w kierunku początku układu współrzędnych, wykorzystany do wyznaczenia nowego punktu sympleksu.
+Jeżeli punkt ten jest punktem zerowym, oznacza to, że obiekty kolidują. Nie można jeszcze zakończyć funkcji ponieważ w wypadku kolizji musi ona stworzyć pełny sympleks.
+W przeciwnym wypadku w obliczany jest wektor normalny w kierunku początku układu współrzędnych, wykorzystany do wyznaczenia nowego punktu sympleksu.
 Jeżeli nowy punkt sympleksu nie znajduje się za początkiem układu współrzędnych, oznacza to, że obiekty nie kolidują ze sobą i funkcja kończy swoje działanie.
 Trzeci punkt dodawany jest na tej samej podstawie, co drugi.
-Jeżeli aktualne punkty są koliniowe, to w linijce 14 obliczany jest nowy wektor normalny, który pozwala wyznaczyć nowy punkt sympleksu.
+Jeżeli aktualne punkty są koliniowe (linia 15), to w linijce 21 obliczany jest nowy wektor normalny, który pozwala wyznaczyć nowy punkt sympleksu.
 W linijce 34 dodawany jest ostatni punkt sympleksu, który pozwala utworzyć czworościan.
 Jest on wyznaczany na podstawie normalnej do płaszczyzny utworzonej przez trzy pierwsze punkty.
 W linijkach od 39 do 69 iteracyjnie wykonywana jest zmiana jednego z punktów sympleksu.
-Najpierw zawsze conajmnije jeden trójkąt czworościanu ma normalną skierowaną w stronę początku układu współrzędnych.
+Najpierw zawsze conajmniej jeden trójkąt czworościanu ma normalną skierowaną w stronę początku układu współrzędnych.
 Z pozostałych trzech trójkątów wybierany jest ten, dla którego punkt (0,0) jest po stronie normalnej trójkąta, to znaczy że jest poza czworościanem z tej strony.
 W kierunku normalnej tego trójkąta wyszukiwany jest nowy punkt różnicy Minkowskiego, który zastępuje punkt znajdujący się naprzeciwko wybranego trójkąta.
 Proces ten powtarzany jest aż do momentu, w którym początek układu współrzędnych znajduje się wewnątrz sympleksu lub nowo znaleziony punkt nie będzie za początkiem układu współrzędnych. 
