@@ -55,8 +55,8 @@ void SpatialHashGrid::Insert(Collider *object, double margin) {
 }
 \end{lstlisting}
 Dodawanie obiektów do przestrzennej tablicy haszującej zostało przedstawione na listingu \ref{Lst:SPGInsert}.
-Najpierw dla każdego z 6 kierunków wyznaczany jest ekstremalny punkt (linijka 10), który następnie zmieniany jest w zakres komórek.
-Nastepnie w pętlach zagnieżdżonych na linijach 20 do 27, dla wszystkich zawartych komórek obliczany jest indeks listy w tabeli za pomocą funkcji skrótu.
+Najpierw dla każdego z 6 kierunków wyznaczany jest ekstremalny punkt (linijka 10), który następnie zamieniany jest na zakres komórek.
+Następnie w zagnieżdżonych pętlach w linijkach od 20 do 27 dla wszystkich zawartych komórek obliczany jest indeks listy w tabeli za pomocą funkcji skrótu.
 Obiekt zostaje przypisany do wybranej listy.
 
 \begin{lstlisting}[language=C++,caption=Funkcja skrótu dla obiektów,label={Lst:SPGHash}]
@@ -74,8 +74,8 @@ unsigned int SpatialHashGrid::Hash(glm::ivec3 p) const {
 }
 \end{lstlisting}
 Funkcja skrótu przedstawiona została na listingu \ref{Lst:SPGHash}.
-Pozycja zmienno przecinkowa zmieniana jest na indeks komórki, a następnie każdy z komponentów indeksu mnożony jest przez dużą liczbę, po czym łączone są operacją xor.
-Na końcu liczba ta przekształcana jest w indeks tabeli list, przez operacje modulo.
+Pozycja zmiennoprzecinkowa zamieniana jest na indeks komórki, a następnie każdy ze składników indeksu mnożony jest przez dużą liczbę pierwszą, po czym składniki są łączone operacją XOR.
+Na końcu liczba ta przekształcana jest w indeks tabeli list przez operację modulo.
 
 \begin{lstlisting}[language=C++,caption=Metoda zwracająca zbiór obiektów w pobliżu podanego obiektu,label={Lst:SPGQuery}]
 std::set<Collider *> SpatialHashGrid::Query(Collider *object, double margin) const {
@@ -109,10 +109,10 @@ std::set<Collider *> SpatialHashGrid::Query(Collider *object, double margin) con
     return ret;
 }
 \end{lstlisting}
-Na listingu \ref{Lst:SPGQuery} przedstawiono implementacje znajdowania obiektów w pobliżu wybranego obiektu.
-Najpierw tak jak przy dodawaniu obliczany jest zakres komórek dla obiektu, a następnie dla każdej komórki obliczany indeks w tabeli.
+Na listingu \ref{Lst:SPGQuery} przedstawiono implementację znajdowania obiektów w pobliżu wybranego obiektu.
+Najpierw, tak jak przy dodawaniu, obliczany jest zakres komórek dla obiektu, a następnie dla każdej komórki obliczany jest indeks w tabeli.
 Listy obiektów z każdej komórki dodawane są do wyniku.
-W przypadku kolizji funkcji skrótu, zostaną zwrócone dodatkowe obiekty, nie jest to jedna problemem ponieważ zostaną one odrzucone później.
+W przypadku kolizji funkcji skrótu zostaną zwrócone dodatkowe obiekty; nie jest to problemem, ponieważ zostaną one odrzucone później.
 
 \begin{lstlisting}[language=C++,caption=Metoda rekurencyjnie tworząca drzewo z posortowanej listy obiektów,label={Lst:BVHCreate}]
 BVH::Node *BVH::CreateSubTree(const std::vector<Pair> list, int begin, int end) {
@@ -124,10 +124,10 @@ BVH::Node *BVH::CreateSubTree(const std::vector<Pair> list, int begin, int end) 
 }
 \end{lstlisting}
 Tworzenie drzewa hierarchicznych brył ograniczających zostało przedstawione na listingu \ref{Lst:BVHCreate}.
-Jeżeli długość listy obiektów przypisanych do tego węzła nie jest równa 1 to lista jest dzielona przez środek.
+Jeżeli długość listy obiektów przypisanych do tego węzła nie jest równa 1, to lista jest dzielona przez środek.
 Pierwsza część trafia do lewego poddrzewa, a druga część do prawego.
 
-\begin{lstlisting}[language=C++,caption=Metody do kodowania mortona danego obiektu,label={Lst:BVHMorton}]
+\begin{lstlisting}[language=C++,caption=Metody do kodowania Mortona danego obiektu,label={Lst:BVHMorton}]
 unsigned int BVH::ExpandBits(unsigned int v)
 {
     v = (v * 0x00010001) & 0xFF0000FF;
@@ -153,10 +153,10 @@ unsigned int BVH::MortonCode(const Collider& c)
 }
 \end{lstlisting}
 Kodowanie Mortona zostało przedstawione na listingu \ref{Lst:BVHMorton}.
-Pozycja zapisywana jest relatywnie do wskazanego zakresu sceny w zakresie od 0 do 1.
+Pozycja zapisywana jest względnie do wskazanego zakresu sceny w przedziale od 0 do 1.
 Następnie współrzędne te skalowane są do zakresu od 0 do 1024.
-W tym przypadku wartość 1024 wynika z tego, że mamy 32bity i 3 współrzędne do zapisania, więc każda z nich będzie zajmować 10bitów.
-Następnie bity współrzędnych są rozszerzane tak aby można było je następnie przepleść. 
+W tym przypadku wartość 1024 wynika z tego, że mamy 32 bity i 3 współrzędne do zapisania, więc każda z nich będzie zajmować 10 bitów.
+Następnie bity współrzędnych są rozszerzane tak, aby można je było przepleść.
 
 \begin{lstlisting}[language=C++,caption=Konstruktory krawędzi drzewa,label={Lst:BVHExpand}]
 BVH::Node::Node(BVH::Node* left, BVH::Node* right) : left(left), right(right)
@@ -193,8 +193,8 @@ BVH::Node::Node(Collider* c, double deltaT) : left(nullptr), collider(c)
 }
 \end{lstlisting}
 Konstruktory węzłów drzewa zostały przedstawione na listingu \ref{Lst:BVHExpand}.
-Konstruktor przyjmujący lewe i prawe poddrzewo, oblicza ogólny punkt minimalny i maksymalny obydwu poddrzew.
-Konstruktor przyjmujący obiekt kolizyjny, tworzy liść drzewa, prostopadłościan ograniczający jest tworzony na podstawie funkcji wsparcia.
+Konstruktor przyjmujący lewe i prawe poddrzewo oblicza ogólny punkt minimalny i maksymalny obydwu poddrzew.
+Konstruktor przyjmujący obiekt kolizyjny tworzy liść drzewa, a prostopadłościan ograniczający jest tworzony na podstawie funkcji wsparcia.
 
 \begin{lstlisting}[language=C++,caption=Metoda zwracająca zbiór obiektów w pobliżu podanego obiektu,label={Lst:BVHQuery}]
 void BVH::GetOverlappingColliderPairs(
@@ -232,8 +232,8 @@ void BVH::GetOverlappingColliderPairs(
 }
 \end{lstlisting}
 Sposób wyszukiwania par obiektów potencjalnie kolidujących został przedstawiony na listingu \ref{Lst:BVHQuery}.
-Najpierw sprawdzane są dwa główne węzły, jeżeli ze sobą nie kolidują to szukamy osobno par obiektów kolidujących wród ich potomków..
-Jeżeli dane węzły mają część wspólną i żaden nie jest liściem to sprawdzana jest kombinacja ich potomków czyli łącznie cztery kolejne wywołania (linijki 23-26).
-W przypadku gdy tylko jeden węzeł jest liściem to jest on porównywany z potomkami drugiego (linijki 18 i 19).
-Ostatecznie gdy oba węzły na siebie nachodzą i są liśćmi to są dodawane jako para potencjalnie kolidująca.
-Wykorzystanie struktury drzewa pozwala na szybsze znalezienie par obiektów, niż zbieranie ich osobno dla każdego obiektu.
+Najpierw sprawdzane są dwa główne węzły. Jeżeli ze sobą nie kolidują, to szukane są osobno pary obiektów kolidujących wśród ich potomków.
+Jeżeli dane węzły mają część wspólną i żaden nie jest liściem, to sprawdzana jest kombinacja ich potomków, czyli łącznie cztery kolejne wywołania (linijki 23--26).
+W przypadku gdy tylko jeden węzeł jest liściem, to jest on porównywany z potomkami drugiego (linijki 18 i 19).
+Ostatecznie, gdy oba węzły na siebie nachodzą i są liśćmi, zawarte w nich obiekty są dodawane jako para potencjalnie kolidująca.
+Wykorzystanie struktury drzewa pozwala na szybsze znalezienie par obiektów niż zbieranie ich osobno dla każdego obiektu.

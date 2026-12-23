@@ -1,9 +1,9 @@
 \subsubsection{Implementacja dynamiki ciał}
-Dynamika ciał została zaimplementowana według algorytmu XPBD (Extended Position Based Dynamics) \cite{XPBD}. Algorytm ten jest rozszerzeniem klasycznego podejścia PBD (Position Based Dynamics) \cite{PBDBodies}, które jest powszechnie stosowane w symulacjach fizycznych, zwłaszcza w kontekście gier komputerowych i animacji. XPBD jest prostym rozszerzeniem tego algorytmu, adresującym problem sztywności więzów zależnie od kroku czasu.
+Dynamika ciał została zaimplementowana według algorytmu XPBD (Extended Position Based Dynamics) \cite{XPBD}. Algorytm ten jest rozszerzeniem klasycznego podejścia PBD (Position Based Dynamics) \cite{PBDBodies}, powszechnie stosowanego w symulacjach fizycznych, zwłaszcza w kontekście gier komputerowych i animacji. XPBD adresuje problem zależności sztywności więzów od kroku czasu.
 
 Algorytm XPBD wykonywany jest w kilku etapach: integracji numerycznej prędkości i pozycji, pozycyjnym rozwiązywaniu więzów, aktualizacji prędkości oraz rozwiązaniu więzów prędkościowych.
 
-Integracja numeryczna polega na uwzględnieniu sił i momentów obrotowych działających zewnętrznie na obiekt, takich jak na przykład siła grawitacji. 
+Integracja numeryczna polega na uwzględnieniu sił i momentów obrotowych działających zewnętrznie na obiekt, takich jak siła grawitacji.
 Następnie zapisywane są aktualne pozycje, rotacje, prędkości liniowe i kątowe obiektów.
 Uwzględniany jest również tensor bezwładności, który wykorzystywany jest do obliczania zmian prędkości kątowej.
 Na koniec aktualizowane są pozycje i rotacje obiektów na podstawie ich prędkości.
@@ -27,9 +27,9 @@ static void Update()
 }
 \end{lstlisting}
 Funkcja przechodząca przez krok symulacji została przedstawiona na listingu \ref{Lst:PhysUpdate}.
-Najpierw obliczany jest czas podkroku na podstawie czasu kroku i ilości podkroków.
-Następnie zbierane są pary obiektów, które potencjalnie będą ze sobą kolidować w tym kroku.
-Na koniec wywoływana jest funkcja Substep zgodnie z ilością podkroków.
+Najpierw obliczany jest czas podkroku na podstawie czasu kroku i liczby podkroków.
+Następnie zbierane są pary obiektów, które potencjalnie będą ze sobą kolidować w tym kroku symulacji.
+Na koniec wywoływana jest funkcja Substep zgodnie z liczbą podkroków.
 
 \begin{lstlisting}[language=C++,caption=Funkcja wykonująca podkrok symulacji,label={Lst:PhysSubstep}]
 static void Substep(double subDeltaT, std::unordered_set<CollisionPair, CollisionPair::Hash>& possibleColliders)
@@ -56,14 +56,14 @@ static void Substep(double subDeltaT, std::unordered_set<CollisionPair, Collisio
     for (auto&& p : penetrations) p.SolveVelocities(glm::length(gravity), subDeltaT);
 }
 \end{lstlisting}
-Listing \ref{Lst:PhysSubstep} przedstawia funkcję wykonującą podkrok, jest to jednocześnie implementacja pętli symulacyjnej algorytmu XPBD.
-W pętli for w linijkach od 3 do 7, dla każdego obiektu podlegającego symulacji wykonywana jest integracja numeryczna, w tym przypadku jedyną siłą zewnętrzną jest grawitacja.
-Następnie zbierane są pary obiektów w kolizji, na podstawie tych kolizji tworzone są więzy depenetracyjne.
-W następnej pętli wykonywane jest pozycyjne rozwiązanie więzów, proces ten jest powtarzany według parametru z interfejsu użytkownika.
+Listing \ref{Lst:PhysSubstep} przedstawia funkcję wykonującą podkrok. Jest to jednocześnie implementacja pętli symulacyjnej algorytmu XPBD.
+W pętli for w linijkach od 3 do 7 dla każdego obiektu podlegającego symulacji wykonywana jest integracja numeryczna; w tym przypadku jedyną siłą zewnętrzną jest grawitacja.
+Następnie zbierane są pary obiektów w kolizji, na podstawie których tworzone są więzy depenetracyjne.
+W następnej pętli wykonywane jest pozycyjne rozwiązywanie więzów; proces ten jest powtarzany zgodnie z parametrem z interfejsu użytkownika.
 Następnie dla wszystkich obiektów aktualizowane są ich prędkości.
-Na koniec dla wszystkich więzów depenetracyjnych wykonywane jest rozwiązanie prędkości. 
+Na koniec dla wszystkich więzów depenetracyjnych wykonywane jest rozwiązanie prędkości.
 
-\begin{lstlisting}[language=C++,caption=Metoda wykonująca integracje numerczyną dla obiektu,label={Lst:PhysIntegrate}]
+\begin{lstlisting}[language=C++,caption=Metoda wykonująca integrację numeryczną dla obiektu,label={Lst:PhysIntegrate}]
 void RigidBody::Integrate(double deltaT) {
     previousPosition = GetPosition();
     previousRotation = GetRotation();
@@ -81,9 +81,9 @@ void RigidBody::Integrate(double deltaT) {
 \end{lstlisting}
 Implementacja integracji numerycznej została przedstawiona na listingu \ref{Lst:PhysIntegrate}.
 Na początku zapisywane są aktualne zmienne obiektu.
-W linijce 7 zakładamy, że obiekty o nieskończonej masie są statyczne.
+W linijce 7 przyjmujemy, że obiekty o nieskończonej masie są statyczne.
 Zmiana wektora prędkości kątowej przy zachowaniu momentu pędu przedstawiona jest na linijce 9.
-Na koniec aktualizowana jest pozycja i rotacja obiektu, na podstawie prędkości i zmiany czasu.
+Na koniec aktualizowana jest pozycja i rotacja obiektu na podstawie prędkości i zmiany czasu.
 
 \begin{lstlisting}[language=C++,caption=Metoda rozwiązująca pozycję penetracji,label={Lst:PhysSolvePosition}]
 void PenetrationConstraint::SolvePositions(double deltaT) {
@@ -107,8 +107,8 @@ Rozwiązywanie pozycji kolizji przedstawiono na listingu \ref{Lst:PhysSolvePosit
 W pierwszej kolejności sprawdzana jest głębokość penetracji, ponieważ mogła ona zostać zredukowana w wyniku działania innych więzów.
 Następnie obliczana jest odwrotność masy uogólnionej obiektów, z uwzględnieniem ich tensorów bezwładności.
 W linii 13 wyznaczany jest wektor przesunięcia, który pozwala skorygować wzajemne przenikanie się obiektów.
-Ostatni parametr określa miękkość więzu, która w tym przypadku wynosi 0.
-Wyznaczone przesunięcie jest następnie aplikowane do obiektu A i w przeciwnym kierunku do obiektu B.
+Ostatni parametr określa podatność więzu, która w tym przypadku wynosi 0.
+Wyznaczone przesunięcie jest następnie aplikowane do obiektu A, a w przeciwnym kierunku do obiektu B.
 
 \begin{lstlisting}[language=C++,caption=Funkcja obliczająca impuls pozycyjny dla więzu,label={Lst:PhysPosDelta}]
 std::tuple<dvec3, double> ApplyPositionDelta(
@@ -121,7 +121,7 @@ std::tuple<dvec3, double> ApplyPositionDelta(
 }
 \end{lstlisting}
 Na listingu \ref{Lst:PhysPosDelta} przedstawiona jest funkcja obliczająca impuls pozycyjny więzu.
-Najpierw obliczany jest mnożnik Lagrange'a, czyli siła potrzebną do spełnienia danego więzu.
+Najpierw obliczany jest mnożnik Lagrange'a, czyli siła potrzebna do spełnienia danego więzu.
 Następnie tworzony jest impuls w kierunku gradientu więzu.
 
 \begin{lstlisting}[language=C++,caption=Metoda aplikująca impuls pozycyjny,label={Lst:PhysApplyPosImpuls}]
@@ -130,7 +130,7 @@ void RigidBody::ApplyPositionalImpulse(const glm::dvec3 &impulse, const glm::dve
     GetRotation() += 0.5 * glm::dquat(0, GetWorldInverseInertiaTensor() * glm::cross(point, impulse)) * GetRotation();
 }
 \end{lstlisting}
-Metoda aplikująca impuls pozycyjny przedtawiona została na listingu \ref{Lst:PhysApplyPosImpuls}.
+Metoda aplikująca impuls pozycyjny przedstawiona została na listingu \ref{Lst:PhysApplyPosImpuls}.
 Pozycja zmieniana jest proporcjonalnie do przyłożonego impulsu pozycyjnego i odwrotności masy obiektu.
 Rotacja aktualizowana jest w analogiczny sposób, z uwzględnieniem odwrotnego tensora bezwładności oraz operacji na kwaternionach.
 
@@ -174,11 +174,11 @@ void PenetrationConstraint::SolveVelocities(double restitutionCutoff, double del
     rigidbodyB.ApplyVelocityImpulse(-p, r2);
 }
 \end{lstlisting}
-Obsługa tarcia dynamicznego tarcia przedstawiona została na listingu \ref{Lst:PhysVelSolve}.
+Obsługa tarcia dynamicznego przedstawiona została na listingu \ref{Lst:PhysVelSolve}.
 Najpierw obliczana jest prędkość względna punktów kontaktu.
 Następnie wyznaczany jest komponent skierowany w kierunku normalnej kolizji i wektor prędkości stycznej do tej normalnej.
 Na podstawie tego obliczany jest impuls zmiany prędkości wynikający z siły tarcia.
-Impuls ten aplikowany jest dla prędkości obiektu A oraz w przeciwnym kierunku dla obiektu B.
+Impuls ten aplikowany jest do prędkości obiektu A oraz w przeciwnym kierunku do prędkości obiektu B.
 
 \begin{lstlisting}[language=C++,caption=Metoda aplikująca impuls prędkości,label={Lst:PhysApplyVelImpulse}]
 void RigidBody::ApplyVelocityImpulse(const glm::dvec3 &impulse, const glm::dvec3 &point) {
@@ -186,6 +186,6 @@ void RigidBody::ApplyVelocityImpulse(const glm::dvec3 &impulse, const glm::dvec3
     angularVelocity += GetWorldInverseInertiaTensor() * glm::cross(point, impulse);
 }
 \end{lstlisting}
-Aplikacja impulsu prędkości została przedstawiona na listingu \ref{Lst:PhysApplyPosImpuls}.
-Prędkość zmieniana jest proporcjonalnie do przyłożonego impulsu pozycyjnego i odwrotności masy obiektu.
+Aplikacja impulsu prędkości została przedstawiona na listingu \ref{Lst:PhysApplyVelImpulse}.
+Prędkość zmieniana jest proporcjonalnie do przyłożonego impulsu prędkości i odwrotności masy obiektu.
 Prędkość kątowa aktualizowana jest analogicznie, z uwzględnieniem odwrotnego tensora bezwładności.

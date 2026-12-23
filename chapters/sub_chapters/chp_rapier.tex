@@ -1,16 +1,16 @@
 \subsection{Rapier}
 Rapier jest silnikiem fizyki 2D i 3D napisanym w języku Rust.
-Skierowany do aplikacji potrzebujących symulacji czasu rzeczywistego takie jak gry video, animcje i robotyka.
-Twórcy udostępniają również wtyczke do silnika gier Bevy,
-interfejsy programistyczny do języka Rust oraz dowiązania do języków Python, JavaScript i C\cite{RapierBevyPlugin, RapierUserGuides}.
-Program ten pozwala na symulacje ciał sztywnych, przegubów, ciał miękkich, wspiera wydarzenia kontaktów i sensory\cite{RapierDocs}.
+Skierowany do aplikacji potrzebujących symulacji czasu rzeczywistego, takich jak gry wideo, animacje i robotyka.
+Twórcy udostępniają również wtyczkę do silnika gier Bevy,
+interfejs programistyczny do języka Rust oraz dowiązania do języków Python, JavaScript i C \cite{RapierBevyPlugin,RapierUserGuides}.
+Program ten pozwala na symulację ciał sztywnych, przegubów i ciał miękkich, a także wspiera zdarzenia kontaktów i sensory \cite{RapierDocs}.
 
 \subsubsection{Demo 2D}
 Demo 2D składa się z wielu scen demonstracyjnych.
 Sceny dotyczą kolizji, dynamiki ciał, połączeń obiektów, ciał miękkich i obiektów kontrolowanych przez użytkownika.
-Rys. \ref{Fig:Rapier2DRestitution} przedstawia wiersz kół, ze zmniejszającym się współczynnikiem restytucji od lewej do prawej.
-Współczynnik ten definiuje jaka część prędkości powinna zostać zachowana po kolizji.
-Przyjmuje wartości z zakresu 1 do 0, gdzie 0 oznacza, że cały ruch względny został rozproszony w kolizji.  
+Rys. \ref{Fig:Rapier2DRestitution} przedstawia wiersz kół ze zmniejszającym się współczynnikiem restytucji od lewej do prawej.
+Współczynnik ten definiuje, jaka część prędkości powinna zostać zachowana po kolizji.
+Przyjmuje wartości z zakresu od 1 do 0, gdzie 0 oznacza, że cały ruch względny został rozproszony w kolizji.
 
 \begin{figure}[ht]
     \centering
@@ -20,10 +20,10 @@ Przyjmuje wartości z zakresu 1 do 0, gdzie 0 oznacza, że cały ruch względny 
 \end{figure}
 
 \subsubsection{Demo 3D}
-Demo 3D zawiera wiele odpowiedników scen 3D rozszerzonych o dodatkowy wymiar oraz całkiem nowe sceny.
-Rys. \ref{Fig:Rapier3DTower} przedstawia wieże zbudowaną z 5321 identycznych klocków.
+Demo 3D zawiera wiele odpowiedników scen 2D rozszerzonych o dodatkowy wymiar oraz całkiem nowe sceny.
+Rys. \ref{Fig:Rapier3DTower} przedstawia wieżę zbudowaną z 5321 identycznych klocków.
 Prezentuje to możliwość programu do symulowania wielu współzależnych obiektów.
-Wymaga dużej stabilności solvera oraz wydajności by przetworzyć tyle kontaktów.
+Wymaga dużej stabilności solvera oraz wydajności, aby przetworzyć tyle kontaktów.
 
 \begin{figure}[ht]
     \centering
@@ -32,10 +32,10 @@ Wymaga dużej stabilności solvera oraz wydajności by przetworzyć tyle kontakt
     \label{Fig:Rapier3DTower}
 \end{figure}
 
-Przeguby są ważną częścią silników fizyki, pozwalają na tworzenie mechanizmów łącząc wiele obiektów ze sobą.
+Przeguby są ważną częścią silników fizyki, pozwalają na tworzenie mechanizmów łączących wiele obiektów ze sobą.
 Na rys. \ref{Fig:Rapier3DPrzeguby} widać różne grupy obiektów.
 Obiekty połączone są przegubami ograniczającymi różne stopnie swobody.
-Przykładowo relatywną pozycje, odległość, kąt lub ich kombinacje.
+Przykładowo ograniczają one relatywną pozycję, odległość, kąt lub ich kombinację.
 
 \begin{figure}[ht]
     \centering
@@ -56,11 +56,11 @@ Do najważniejszych zalet programu należą:
 \item obsługa ciał sztywnych i miękkich,
 \item możliwość tworzenia złożonych mechanizmów za pomocą przegubów,
 \item obsługa sensorów i zdarzeń kontaktu,
-\item integracja z silnikiem Bevy oraz dostępność interfejsów dla różnych języków programowania,
+\item integracja z silnikiem Bevy oraz dostępność interfejsów dla różnych języków programowania.
 \end{itemize}
 
 Wykorzystanie pełnych możliwości programu wymaga znajomości programowania oraz odpowiedniego przygotowania środowiska i modeli symulacyjnych.
-Przedstawione dema służą głównie do prezentacji dostępnych funkcji i nie zapewniają tak rozbudowanych możliwości konfiguracji jak samodzielne wykorzystanie biblioteki.
+Przedstawione dema służą głównie do prezentacji dostępnych funkcji i nie zapewniają tak rozbudowanych możliwości konfiguracji, jak samodzielne wykorzystanie biblioteki.
 
 Podsumowując, Rapier jest uniwersalnym i wydajnym narzędziem do symulacji zjawisk fizycznych w dwóch i trzech wymiarach.
 Jego największymi zaletami są obsługa różnych typów ciał, rozbudowany system przegubów oraz możliwość przetwarzania dużej liczby obiektów i ich wzajemnych oddziaływań.

@@ -1,13 +1,12 @@
 \subsubsection{Implementacja detekcji kolizji}
-%Opis modułu X, zasada działania (algorytm), kody źródłowe i omówienie.
 
-Detekcja kolizji składa się z kilku kolejnych kroków, gdzie każdy ma za zadanie określić z większą precyzją czy i w jaki sposób obiekty ze sobą kolidują. 
-Podział ten wynika z wymagań obliczeniowych potrzebnych do określenia dokladnych parametrów kolizji.
-Chcemy jak najszybciej odrzucić jak najwięcej par obiektów, które możemy zapewnic ze nie będą ze sobą kolidowały.
+Detekcja kolizji składa się z kilku kolejnych kroków, z których każdy ma za zadanie określić z większą precyzją, czy i w jaki sposób obiekty ze sobą kolidują.
+Podział ten wynika z wymagań obliczeniowych potrzebnych do określenia dokładnych parametrów kolizji.
+Chcemy jak najszybciej odrzucić jak najwięcej par obiektów, co do których możemy zapewnić, że nie będą ze sobą kolidowały.
 
 Na początku symulacji określane są pary obiektów, które potencjalnie mogą się ze sobą zderzyć.
 Dzięki temu w kolejnych podkrokach symulacji sprawdzane są już tylko te pary, a nie wszystkie obiekty.
-Pozwala to ograniczyć ilość obliczeń i poprawić wydajność, szczególnie gdy zwiększana jest liczba podkroków.
+Pozwala to ograniczyć liczbę obliczeń i poprawić wydajność, szczególnie gdy zwiększana jest liczba podkroków.
 Możliwość wystąpienia kolizji określa się na podstawie rozmiaru sfer ograniczających obiekty oraz przewidywanej odległości, jaką mogą one pokonać w czasie jednego kroku symulacji.
 Przyjmuje się przy tym, że obiekty poruszają się ze stałą prędkością. Aby uwzględnić możliwość wystąpienia przyspieszenia,
 przewidywana droga jest dodatkowo mnożona przez współczynnik $k$, gdzie $k \geq 1$.
@@ -15,7 +14,7 @@ W ten sposób uwzględniany jest pewien zapas, który zmniejsza ryzyko pominięc
 Zależność tę można zapisać jako $k\Delta t v$ \cite{PBDBodies}.
 
 Następnie w każdym podkroku wykonuje się ogólna faza wykrywania kolizji.
-Polega na odrzuceniu par obiektów, których sfery ograniczające się nie przecinają,
+Polega na odrzuceniu par obiektów, których sfery ograniczające nie przecinają się,
 oraz takich, dla których najbliższe sobie punkty, rzutowane na oś przechodzącą przez środki obiektów, nie nachodzą na siebie.
 Odrzucanie par na podstawie sfer ograniczających przedstawiono na rys. \ref{Fig:BroadPhaseSpheres}.
 Pokazano na nim przypadek, w którym nie można odrzucić danej pary obiektów, ponieważ ich sfery ograniczające nachodzą na siebie.
@@ -36,12 +35,12 @@ Widać, że otrzymane przedziały nie nachodzą na siebie, co oznacza, że znale
     \label{Fig:BroadPhaseSAT}
 \end{figure}
 
-Po odrzuceniu par obiektów w fazie ogólnej następuje szczegółowa faza wykrywania kolizji.
+Po odrzuceniu par obiektów w fazie ogólnej następuje faza szczegółowa wykrywania kolizji.
 Jej zadaniem jest dokładne sprawdzenie, czy dane obiekty ze sobą kolidują, a jeśli tak, określenie parametrów tej kolizji.
 Dla niektórych kombinacji typów obiektów wykorzystano specjalne funkcje uwzględniające ich właściwości, np. dla kolizji typu kula–kula.
 Pozwala to na analityczne wyznaczenie wyników detekcji w przypadkach, w których jest to możliwe.
 W pozostałych przypadkach wykorzystywany jest algorytm odległości Gilberta–Johnsona–Keerthiego (GJK), który sprawdza, czy obiekty się przecinają.
-Jeśli kolizja zostanie wykryta, uruchamiany jest algorytm rozszerzającego się wielościanu (EPA), służący do wyznaczenia jej parametrów \cite{GJK, EPA}.
+Jeśli kolizja zostanie wykryta, uruchamiany jest algorytm rozszerzającego się wielościanu (EPA), służący do wyznaczenia jej parametrów \cite{GJK,EPA}.
 
 Algorytmy GJK i EPA wykorzystują różnicę Minkowskiego, którą można rozumieć jako zbiór wszystkich możliwych różnic między punktami należącymi do obiektów A i B \cite{Minkowski}.
 Jeżeli obiekty mają ze sobą punkty wspólne, to ich różnica Minkowskiego będzie zawierała punkt zerowy.
@@ -152,7 +151,7 @@ bool ColliderManager::GetPenetration(const Collider &a, const Collider &b, Penet
 }
 \end{lstlisting}
 Na listingu \ref{Lst:CollisionDetection} przedstawiono funkcję odpowiedzialną za wykrywanie kolizji między dwoma obiektami.
-Na linijce 8 wykonywane jest odrzucenie obiektów na podstawie sfer ograniczających.
+W linijce 8 wykonywane jest odrzucenie obiektów na podstawie sfer ograniczających.
 W linijkach 12 i 13 obliczane są najbliższe sobie punkty obiektów, które następnie rzutowane są na oś przechodzącą przez środki obiektów za pomocą funkcji glm::dot.
 Sprawdzenie, czy otrzymane przedziały nachodzą na siebie, wykonywane jest w linijce 14.
 W linijkach od 17 do 35 wykonywane jest wykrywanie kolizji dla wybranych kombinacji typów obiektów.
@@ -233,21 +232,21 @@ bool ColliderManager::GJK(const Collider &a, const Collider &b, Support *simplex
 \end{lstlisting}
 
 Implementacja algorytmu GJK przedstawiona została na listingu \ref{Lst:GJK}.
-Struktura Support pozwala na tworzenie sympleksu, zapamiętując w nim orginalne punkty podparcia obiektów A i B.
-Pierwszy punkt sympleksu dodawany jest w linijce 4, musi się on składać z punktów, które na pewno należą do odpowiednich obiektów, tutaj wybrano ich pozycje.
-Jeżeli punkt ten jest punktem zerowym, oznacza to, że obiekty kolidują. Nie można jeszcze zakończyć funkcji ponieważ w wypadku kolizji musi ona stworzyć pełny sympleks.
-W przeciwnym wypadku w obliczany jest wektor normalny w kierunku początku układu współrzędnych, wykorzystany do wyznaczenia nowego punktu sympleksu.
+Struktura Support pozwala na tworzenie sympleksu, zapamiętując w nim oryginalne punkty podparcia obiektów A i B.
+Pierwszy punkt sympleksu dodawany jest w linijce 4; musi się on składać z punktów, które na pewno należą do odpowiednich obiektów. Tutaj wybrano ich pozycje.
+Jeżeli punkt ten jest punktem zerowym, oznacza to, że obiekty kolidują. Nie można jeszcze zakończyć funkcji, ponieważ w przypadku kolizji musi ona stworzyć pełny sympleks.
+W przeciwnym wypadku obliczany jest wektor normalny w kierunku początku układu współrzędnych, wykorzystywany do wyznaczenia nowego punktu sympleksu.
 Jeżeli nowy punkt sympleksu nie znajduje się za początkiem układu współrzędnych, oznacza to, że obiekty nie kolidują ze sobą i funkcja kończy swoje działanie.
 Trzeci punkt dodawany jest na tej samej podstawie, co drugi.
-Jeżeli aktualne punkty są koliniowe (linia 15), to w linijce 21 obliczany jest nowy wektor normalny, który pozwala wyznaczyć nowy punkt sympleksu.
+Jeżeli aktualne punkty są kolinearne (linijka 15), to w linijce 21 obliczany jest nowy wektor normalny, który pozwala wyznaczyć nowy punkt sympleksu.
 W linijce 34 dodawany jest ostatni punkt sympleksu, który pozwala utworzyć czworościan.
 Jest on wyznaczany na podstawie normalnej do płaszczyzny utworzonej przez trzy pierwsze punkty.
 W linijkach od 39 do 69 iteracyjnie wykonywana jest zmiana jednego z punktów sympleksu.
-Najpierw zawsze conajmniej jeden trójkąt czworościanu ma normalną skierowaną w stronę początku układu współrzędnych.
-Z pozostałych trzech trójkątów wybierany jest ten, dla którego punkt (0,0) jest po stronie normalnej trójkąta, to znaczy że jest poza czworościanem z tej strony.
+Najpierw zawsze co najmniej jeden trójkąt czworościanu ma normalną skierowaną w stronę początku układu współrzędnych.
+Z pozostałych trzech trójkątów wybierany jest ten, dla którego punkt (0, 0) leży po stronie normalnej trójkąta, czyli poza czworościanem.
 W kierunku normalnej tego trójkąta wyszukiwany jest nowy punkt różnicy Minkowskiego, który zastępuje punkt znajdujący się naprzeciwko wybranego trójkąta.
-Proces ten powtarzany jest aż do momentu, w którym początek układu współrzędnych znajduje się wewnątrz sympleksu lub nowo znaleziony punkt nie będzie za początkiem układu współrzędnych. 
-Ilość iteracji ograniczona jest do 64, aby uniknąć nieskończonej pętli.
+Proces ten powtarzany jest aż do momentu, w którym początek układu współrzędnych znajduje się wewnątrz sympleksu lub nowo znaleziony punkt nie będzie za początkiem układu współrzędnych.
+Liczba iteracji ograniczona jest do 64, aby uniknąć nieskończonej pętli.
 
 \begin{lstlisting}[language=C++,caption=Implementacja algorytmu EPA,label={Lst:EPA}]
 void ColliderManager::EPA(
@@ -314,16 +313,16 @@ Następnie w kierunku normalnej tej ściany wyszukiwany jest nowy punkt wsparcia
 Jeżeli odległość nowego punktu nie jest znacząco większa od odległości wybranej ściany, to proces zostaje zakończony.
 Linijki od 22 do 39 odpowiadają za dodanie nowego punktu do wielościanu w taki sposób, aby zachować jego wypukłość.
 Iteracja wykonywana jest maksymalnie 32 razy, aby uniknąć nieskończonej pętli.
-Po znalezieniu najbiższej ściany wielościanu obliczane są jej współrzędne barycentryczne, które pozwalają wyznaczyć punkty kontaktu obiektów A i B.
+Po znalezieniu najbliższej ściany wielościanu obliczane są jej współrzędne barycentryczne, które pozwalają wyznaczyć punkty kontaktu obiektów A i B.
 Normalna i głębokość penetracji są wyznaczane na podstawie normalnej i odległości wybranej ściany.
 
 % Algorytm GJK, EPA
 % Kroki:
 %     - Zebranie potencjalnych obiektów.
 %     - Dla podkroków:
-%         - Broad faze 
+%         - Broad phase
 %             - Sprawdzenie bounding sfer
-%             - Separating axis theorem dla supportu
+%             - Separating Axis Theorem dla funkcji wsparcia
 %         - Wykrywanie kolizji dla specjalnych przypadków np. kula-kula
 %         - Wykrywanie kolizji dla pozostałych przypadków
 %             - GJK (sprawdza czy jest kolizja)

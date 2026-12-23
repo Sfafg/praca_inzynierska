@@ -1,8 +1,8 @@
 \subsection{Blender}
 
 Blender wykorzystuje kilka wyspecjalizowanych silników fizyki, z których każdy odpowiada za inną część symulacji.
-Do symulowania dynamiki ciał sztywnych zastosowano silnik Bullet Physics \cite{Bullet, BlenderBullet}.
-Mantaflow umożliwia natomiast symulowanie płynów, dymu i ognia \cite{Mantaflow, BlenderMantaflow}.
+Do symulowania dynamiki ciał sztywnych zastosowano silnik Bullet Physics \cite{Bullet,BlenderBullet}.
+Mantaflow umożliwia natomiast symulowanie płynów, dymu i ognia \cite{Mantaflow,BlenderMantaflow}.
 Z kolei własne rozwiązania zaimplementowane przez twórców oprogramowania obsługują symulację tkanin, włosów, cząsteczek oraz ciał miękkich.
 Takie podejście pozwala efektywnie wykorzystać zasoby i zapewnia szeroki zakres możliwości symulacyjnych.
 
@@ -75,10 +75,10 @@ ale jednocześnie wydłuża czas obliczeń i zwiększa zużycie zasobów.
 Parametry źródła przedstawiono na rys. \ref{Fig:BlenderSource}.
 Podobnie jak w przypadku domeny, można określić, czy obiekt będzie źródłem gazu czy płynu.
 Efektor natomiast dodaje się do obiektu, który ma oddziaływać na symulowane zjawisko.
-Jego parametry przedstawiono na rys. \ref{Fig:BlenderEfector}.
+Jego parametry przedstawiono na rys. \ref{Fig:BlenderEffector}.
 Na rys. \ref{Fig:BlenderSceneWater} pokazano przykładową scenę wykorzystującą symulację wody.
-Domena obejmuje wszystkie obiekty, widoczne są krawędzie źródła,
-a efektorem jest kostka znajdująca się przy dnie zbiornika.
+Domena obejmuje wszystkie obiekty, a widoczne są krawędzie źródła.
+Efektorem jest kostka znajdująca się przy dnie zbiornika.
 Wyniki symulacji są zachowywane do momentu zmiany parametrów,
 dzięki czemu można wygodnie analizować przebieg bez konieczności ponownego obliczania wyników.
 
@@ -105,7 +105,7 @@ dzięki czemu można wygodnie analizować przebieg bez konieczności ponownego o
         \centering
         \includegraphics[width=6cm]{figures/blender_effector.png}
         \caption{Panel parametrów efektora w symulacji}
-        \label{Fig:BlenderEfector}
+        \label{Fig:BlenderEffector}
     \end{minipage}
     \begin{minipage}{0.48\textwidth}
         \centering

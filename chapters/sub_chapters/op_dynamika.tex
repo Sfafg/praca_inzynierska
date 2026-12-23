@@ -1,12 +1,12 @@
 \subsection{Dynamika ciał}
-Zadaniem modułu dynamiki ciał jest aktualizacja pozycji i prędkości w odpowiedzi na siły oddziałowujące na dany obiekt.
+Zadaniem modułu dynamiki ciał jest aktualizacja pozycji i prędkości w odpowiedzi na siły oddziałujące na dany obiekt.
 Siły zaimplementowane w silniku obejmują: siłę grawitacji, siły kontaktowe oraz siły wynikające z nałożonych więzów.
 Grawitacja ustalana jest przez użytkownika, domyślnie skierowana jest w dół z wartością $g=9.81$.
 Siły kontaktowe to: tarcie statyczne, tarcie kinetyczne i siła reakcji normalnej.
 
-Tarcie statyczne występuje, gdy dwa obiekty pozostają w kontakcie i nie ma między nimi ruchu względnego w kierunku stycznym do powieszchni.  
-Jest to siła równoważąca inne siły tak aby oba obiekty pozostały we wzajemnym bezruchu,
-dopiero gdy inne siły będą większe niż prawa strona równania (\ref{Eq:StaticFriction}) to zaczną się one względem siebie poruszać.
+Tarcie statyczne występuje, gdy dwa obiekty pozostają w kontakcie i nie ma między nimi ruchu względnego w kierunku stycznym do powierzchni.
+Jest to siła równoważąca inne siły, tak aby oba obiekty pozostały we wzajemnym bezruchu;
+dopiero gdy inne siły przekroczą wartość po prawej stronie równania (\ref{Eq:StaticFriction}), zaczną się one względem siebie poruszać.
 
 \begin{equation}
 F_s \leq \mu_s F_n
@@ -20,7 +20,7 @@ Jej wartość jest proporcjonalna do siły nacisku, co opisuje równanie (\ref{E
 Siła nacisku zależy natomiast od oddziaływań między obiektami w kierunku normalnym do powierzchni kontaktu.
 
 \begin{equation}
-F_k = \mu_k F_n 
+F_k = \mu_k F_n
 \label{Eq:DynamicFriction}
 \end{equation}
 gdzie: $F_k$ -- siła tarcia kinetycznego, $\mu_k$ -- współczynnik tarcia kinetycznego, $F_n$ -- siła nacisku.\\
@@ -60,7 +60,7 @@ jego wartość wynikowa jest obliczana jako średnia arytmetyczna wartości przy
 \begin{figure}[ht]
     \centering
     \includegraphics[width=10cm]{figures/app_dynamics_parameters.png}
-    \caption{Parametry określające dynamike ciał}
+    \caption{Parametry określające dynamikę ciał}
     \label{Fig:DynamicsParams}
 \end{figure}
 

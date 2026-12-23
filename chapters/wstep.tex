@@ -1,13 +1,13 @@
 \section*{Wstęp}
 \addcontentsline{toc}{section}{Wstęp}
 % Akapit 1
-Współczesny rynek oprogramowania oferuje wiele narzędzi umożliwiających, symulację zjawisk fizycznych oraz analizę ruchu obiektów.
+Współczesny rynek oprogramowania oferuje wiele narzędzi umożliwiających symulację zjawisk fizycznych oraz analizę ruchu obiektów.
 Jedną z najpopularniejszych aplikacji umożliwiających symulację dynamiki ciał jest
 % Blender
 Blender. Jest to bardzo rozbudowany pakiet narzędzi do tworzenia grafiki 3D i 2D \cite{blender}.
 Pozwala na modelowanie, tworzenie szkieletów postaci, animowanie,
 renderowanie, kompozycję i śledzenie ruchu \cite{blenderFeat}.
-Daje również możliwość symulowania fizyki w tworzonych scenach,
+Daje możliwość symulowania fizyki w tworzonych scenach,
 z uwzględnieniem dynamiki ciał sztywnych i miękkich, dymu,
 płynów, ognia, tkanin, cząsteczek oraz włosów \cite{blenderSim}.
 Udostępnia również możliwość rozszerzenia funkcjonalności za pomocą
@@ -17,20 +17,20 @@ MuJoCo (Multi-Joint dynamics with Contact),
 oprogramowanie utrzymywane przez firmę Google DeepMind \cite{deepMind}.
 Jest to silnik fizyczny szczególnie przystosowany do symulacji dynamiki układów wieloczłonowych,
 mający na celu usprawnienie badań naukowych oraz rozwoju robotyki i biomechaniki.
-Udostępnia interfejs programistyczny w języku C, powiązania dla jezyka Python,
-wtyczkę do silnika gier Unity. Umożliwia również tworzenie interaktywnych
+Udostępnia interfejs programistyczny w języku C, powiązania dla języka Python
+oraz wtyczkę do silnika gier Unity. Umożliwia również tworzenie interaktywnych
 wizualizacji w przeglądarce internetowej lub natywnej aplikacji \cite{MuJoCo}.
-Dostępne demo uruchamiane w przeglądarce, zawiera predefiniowane sceny,
+Dostępne demo uruchamiane w przeglądarce zawiera predefiniowane sceny,
 prezentujące różne możliwości tego oprogramowania \cite{MuJoCoDemo}. Ostatnim narzędziem jest
 % Rapier
-Rapier. Jest to wysoce zoptymalizowana, wieloplatformowa rodzina silników fizyki 2D i 3D, napisana w języku Rust. 
-Został zaprojektowany z myślą o zastosowaniach wymagających symulacji fizycznych w czasie rzeczywistym,
-takich jak gry komputerowe. 
+Rapier. Jest to wysoce zoptymalizowana, wieloplatformowa rodzina silników fizyki 2D i 3D, napisana w języku Rust.
+Została zaprojektowana z myślą o zastosowaniach wymagających symulacji fizycznych w czasie rzeczywistym,
+takich jak gry komputerowe.
 Silnik obsługuje między innymi ciała sztywne i miękkie, wykrywanie i odpowiedź na kolizje,
 więzy i przeguby, a także zapytania przestrzenne dotyczące sceny.
 W przypadku ciał miękkich umożliwia symulację lin, tkanin i obiektów deformowalnych.
 Oprogramowanie to pozwala również na opcjonalny determinizm międzyplatformowy oraz udostępnia
-powiązania dla jezyków Python, JavaScript i C \cite{Rapier,RapierDocs}.
+powiązania dla języków Python, JavaScript i C \cite{Rapier,RapierDocs}.
 Demo przeglądarkowe zawiera zbiór interaktywnych scen 3D i 2D, prezentujących możliwości
 i wydajność tego silnika \cite{RapierDemo,RapierDemo2D}.
 
@@ -44,16 +44,15 @@ Uzupełnieniem projektu będzie aplikacja demonstracyjna,
 której zadaniem będzie prezentacja możliwości i działania zaimplementowanych w bibliotece mechanizmów.
 
 
-% TODO: Zaktualizować na końcu
-% Akapit 3 
+% Akapit 3
 Struktura pracy jest następująca: w Rozdziale 1 dokonano szczegółowej charakterystyki
-porównawczej aplikacji umożliwiających symulację dynamiki ciał, czyli Blendera, MuJoCo oraz Rapiera.
-Omówiono w nim ich funkcjonalność, możliwości symulacyjne, dostępne interfejsy programistyczne oraz zastosowania,
-a także wskazano podobieństwa i różnice pomiędzy nimi.
-Rozdział 2 zawiera szczegółowy opis aplikacji
-demonstracyjnej oraz zaimplementowanych modułów, w tym symulacji dynamiki ciał sztywnych,
-wykrywania i odpowiedzi na kolizje brył wypukłych oraz tworzenia i obsługi więzów
-pomiędzy obiektami.
+porównawczej aplikacji umożliwiających symulację dynamiki ciał, czyli Blendera, MuJoCo
+oraz Rapiera.
+Omówiono w nim ich funkcjonalność, możliwości symulacyjne, dostępne interfejsy
+programistyczne oraz zastosowania, a także wskazano podobieństwa i różnice pomiędzy nimi.
+Rozdział 2 zawiera szczegółowy opis aplikacji demonstracyjnej oraz zaimplementowanych
+modułów, w tym środowiska symulacji, wykrywania i odpowiedzi na kolizje dowolnych brył
+wypukłych, dynamiki ciał oraz tworzenia i obsługi więzów pomiędzy obiektami.
 W Rozdziale 3 przedstawiono środowisko programistyczne oraz języki
 programowania wykorzystane podczas realizacji pracy, a także programową implementację
 wybranych modułów wraz z omówieniem ich zasady działania. Rozdział ostatni podsumowuje
